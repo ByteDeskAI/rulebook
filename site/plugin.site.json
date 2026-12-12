@@ -98,7 +98,17 @@
     {
       "title": "Verify zero drift and harness budgets in CI",
       "harnessPrompt": "Check the generated rules for drift without changing files.\nAudit this repository's Rulebook configuration.",
-      "command": "node .rules/sync.mjs --check && node scripts/rulebook.mjs audit --repo ."
+      "command": "node .rules/sync.mjs --check && node scripts/rulebook.mjs audit --repo .",
+      "steps": [
+        {
+          "harnessPrompt": "Check the generated rules for drift without changing files.",
+          "command": "node .rules/sync.mjs --check"
+        },
+        {
+          "harnessPrompt": "Audit this repository's Rulebook configuration.",
+          "command": "node scripts/rulebook.mjs audit --repo ."
+        }
+      ]
     }
   ],
   "releases": [

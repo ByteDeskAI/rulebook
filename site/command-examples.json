@@ -2,29 +2,273 @@
   "node scripts/rulebook.mjs init --embed-sync": "Initialize Rulebook in this repository and include a standalone script for synchronizing rules.",
   "rules_init(embed_sync: true)": "Initialize Rulebook in this repository and include a standalone script for synchronizing rules.",
   "init --embed-sync": "Initialize Rulebook in this repository and include a standalone script for synchronizing rules.",
-  "node .rules/sync.mjs --check\nnode scripts/rulebook.mjs audit --repo .": "Check the generated rules for drift without changing files.\nAudit this repository's Rulebook configuration.",
+  "node .rules/sync.mjs --check\nnode scripts/rulebook.mjs audit --repo .": {
+    "harnessPrompt": "Check the generated rules for drift without changing files.\nAudit this repository's Rulebook configuration.",
+    "steps": [
+      {
+        "command": "node .rules/sync.mjs --check",
+        "harnessPrompt": "Check the generated rules for drift without changing files."
+      },
+      {
+        "command": "node scripts/rulebook.mjs audit --repo .",
+        "harnessPrompt": "Audit this repository’s Rulebook configuration."
+      }
+    ]
+  },
   "claude plugin marketplace add ryanhelms/marketplace\nclaude plugin install rulebook@ryanhelms": "Add ryanhelms/marketplace to Claude Code.\nInstall Rulebook from that marketplace.",
   "codex plugin marketplace add https://github.com/ryanhelms/marketplace\n# Then enable rulebook@ryanhelms via /plugins": "Add the ryanhelms marketplace on GitHub to Codex.\nShow me how to enable rulebook@ryanhelms in the plugin picker.",
-  "node scripts/rulebook.mjs migrate --repo .\nnode scripts/rulebook.mjs migrate --repo . --apply": "Preview migrating this repository's existing rules to Rulebook.\nApply the migration once I approve it.",
+  "node scripts/rulebook.mjs migrate --repo .\nnode scripts/rulebook.mjs migrate --repo . --apply": {
+    "harnessPrompt": "Preview migrating this repository's existing rules to Rulebook.\nApply the migration once I approve it.",
+    "steps": [
+      {
+        "command": "node scripts/rulebook.mjs migrate --repo .",
+        "harnessPrompt": "Preview migrating this repository’s existing rules to Rulebook."
+      },
+      {
+        "command": "node scripts/rulebook.mjs migrate --repo . --apply",
+        "harnessPrompt": "Apply this repository’s reviewed Rulebook migration and generate the harness files."
+      }
+    ]
+  },
   "node scripts/rulebook.mjs init --global": "Initialize Rulebook for my user account across projects.",
   "node scripts/rulebook.mjs upsert api-routes \\\n  --mode glob \\\n  --description \"REST API validation and error handling rules\" \\\n  --path \"src/api/**/*.{ts,tsx}\" \\\n  --body \"# API Routes\\n\\nValidate all request DTOs before touching persistence.\"": "Create or update the api-routes rule for TypeScript and TSX under src/api. Describe it as REST API validation and error handling. Require request data objects to be validated before accessing storage.",
   "node scripts/rulebook.mjs hub subscribe \\\n  --hub plugin-site-rulebook-hub \\\n  --remote https://github.com/ryanhelms/plugin-site-rulebook-hub.git \\\n  --packs plugin-full": "Subscribe this repository to the plugin-full pack from the plugin-site-rulebook-hub repository on GitHub under ryanhelms.",
   "node scripts/rulebook.mjs hub sync --fetch": "Fetch the latest rules from the subscribed hubs and synchronize this repository.",
-  "node scripts/rulebook.mjs init --global\nnode scripts/rulebook.mjs upsert personal-style --global --mode always --body \"# Personal Defaults\\n\\nPrefer concise diffs.\"\nnode scripts/rulebook.mjs hub subscribe --global --hub personal --packs base\nnode scripts/rulebook.mjs sync --global --check\nnode scripts/rulebook.mjs audit --global": "Initialize Rulebook globally.\nAdd an always-active personal-style rule that asks for concise diffs.\nSubscribe globally to the base pack in my personal hub.\nCheck whether my global rules are in sync.\nAudit the global rules.",
-  "# Preview project or global v3 config migration (read-only)\nnode scripts/rulebook.mjs config migrate --repo .\nnode scripts/rulebook.mjs config migrate --global\n\n# Apply migration (converts singular hub -> hubs[], hubLocalPath -> hubLocalPaths, hub-lock.json v1 -> v2)\nnode scripts/rulebook.mjs config migrate --repo . --apply\nnode scripts/rulebook.mjs config migrate --global --apply": "Preview upgrading this project's configuration to version 3.\nPreview the global upgrade separately.\nApply the reviewed project migration.\nApply the reviewed global migration.",
-  "# Dry-run preview (read-only)\nnode scripts/rulebook.mjs migrate --repo .\n\n# Execute migration, compile projections, and optionally remove legacy files\nnode scripts/rulebook.mjs migrate --repo . --apply\nnode scripts/rulebook.mjs migrate --repo . --apply --remove-legacy": "Preview the rule migration for this checkout.\nApply it and generate the harness files.\nOnly if I approve removing the originals, migrate with legacy cleanup enabled.",
-  "# Configure hub-to-hub inheritance and mandatory packs\nnode scripts/rulebook.mjs hub extend \\\n  --hub plugin-site-rulebook-hub \\\n  --parent org-base-hub \\\n  --remote https://github.com/ryanhelms/org-base-hub.git \\\n  --packs base \\\n  --required-packs plugin-core\n\n# Subscribe a repository to multiple hubs in order\nnode scripts/rulebook.mjs hub subscribe --hub org-base-hub --packs base\nnode scripts/rulebook.mjs hub subscribe --hub plugin-site-rulebook-hub --packs plugin-full --after org-base-hub": "Have plugin-site-rulebook-hub inherit the base pack from ryanhelms/org-base-hub and require plugin-core.\nSubscribe the project to the base pack from org-base-hub.\nSubscribe it to plugin-full from plugin-site-rulebook-hub after org-base-hub.",
-  "# Stream a private personal GitHub hub on a new machine with zero git clone\nnode scripts/rulebook.mjs bootstrap --global --personal-remote github:ryanhelms/personal-rulebook-hub\n\n# Export local ~/.config/rulebook/{rules,policies} directly to GitHub or a secret Gist without creating a local clone\nnode scripts/rulebook.mjs hub export-personal --remote github:ryanhelms/personal-rulebook-hub --name ryanhelms-personal\n\n# Browse or subscribe to SSH, Google Drive, Cloudflare R2, or GitLab hubs in memory\nnode scripts/rulebook.mjs hub browse --remote ssh://ryan@homelab/srv/rulebook-hub\nnode scripts/rulebook.mjs hub subscribe --remote gdrive://folder/1AbCdEfGhIjKlMn --packs base\nnode scripts/rulebook.mjs hub subscribe --remote r2://helms-rules/org-hub.tar.gz --packs engineering-standards": "Bootstrap my global rules from the private ryanhelms/personal-rulebook-hub on GitHub.\nAfter I approve the contents, export my global rules and policies there as ryanhelms-personal.\nBrowse the hub at /srv/rulebook-hub on homelab over SSH as ryan.\nSubscribe to the base pack from Google Drive folder 1AbCdEfGhIjKlMn.\nSubscribe to engineering-standards from the org-hub.tar.gz archive in the helms-rules R2 bucket.",
+  "node scripts/rulebook.mjs init --global\nnode scripts/rulebook.mjs upsert personal-style --global --mode always --body \"# Personal Defaults\\n\\nPrefer concise diffs.\"\nnode scripts/rulebook.mjs hub subscribe --global --hub personal --packs base\nnode scripts/rulebook.mjs sync --global --check\nnode scripts/rulebook.mjs audit --global": {
+    "harnessPrompt": "Initialize Rulebook globally.\nAdd an always-active personal-style rule that asks for concise diffs.\nSubscribe globally to the base pack in my personal hub.\nCheck whether my global rules are in sync.\nAudit the global rules.",
+    "steps": [
+      {
+        "command": "node scripts/rulebook.mjs init --global",
+        "harnessPrompt": "Initialize Rulebook globally."
+      },
+      {
+        "command": "node scripts/rulebook.mjs upsert personal-style --global --mode always --body \"# Personal Defaults\\n\\nPrefer concise diffs.\"",
+        "harnessPrompt": "Add an always-active global rule named personal-style asking for concise diffs."
+      },
+      {
+        "command": "node scripts/rulebook.mjs hub subscribe --global --hub personal --packs base",
+        "harnessPrompt": "Subscribe globally to the base pack in my personal Rulebook hub."
+      },
+      {
+        "command": "node scripts/rulebook.mjs sync --global --check",
+        "harnessPrompt": "Check whether my global rules are in sync."
+      },
+      {
+        "command": "node scripts/rulebook.mjs audit --global",
+        "harnessPrompt": "Audit my global Rulebook rules."
+      }
+    ]
+  },
+  "# Preview project or global v3 config migration (read-only)\nnode scripts/rulebook.mjs config migrate --repo .\nnode scripts/rulebook.mjs config migrate --global\n\n# Apply migration (converts singular hub -> hubs[], hubLocalPath -> hubLocalPaths, hub-lock.json v1 -> v2)\nnode scripts/rulebook.mjs config migrate --repo . --apply\nnode scripts/rulebook.mjs config migrate --global --apply": {
+    "harnessPrompt": "Preview upgrading this project's configuration to version 3.\nPreview the global upgrade separately.\nApply the reviewed project migration.\nApply the reviewed global migration.",
+    "steps": [
+      {
+        "command": "node scripts/rulebook.mjs config migrate --repo .",
+        "harnessPrompt": "Preview upgrading this project’s Rulebook configuration to version 3."
+      },
+      {
+        "command": "node scripts/rulebook.mjs config migrate --global",
+        "harnessPrompt": "Preview upgrading my global Rulebook configuration to version 3."
+      },
+      {
+        "command": "node scripts/rulebook.mjs config migrate --repo . --apply",
+        "harnessPrompt": "Apply the reviewed version 3 Rulebook configuration migration for this project."
+      },
+      {
+        "command": "node scripts/rulebook.mjs config migrate --global --apply",
+        "harnessPrompt": "Apply the reviewed version 3 migration to my global Rulebook configuration."
+      }
+    ]
+  },
+  "# Dry-run preview (read-only)\nnode scripts/rulebook.mjs migrate --repo .\n\n# Execute migration, compile projections, and optionally remove legacy files\nnode scripts/rulebook.mjs migrate --repo . --apply\nnode scripts/rulebook.mjs migrate --repo . --apply --remove-legacy": {
+    "harnessPrompt": "Preview the rule migration for this checkout.\nApply it and generate the harness files.\nOnly if I approve removing the originals, migrate with legacy cleanup enabled.",
+    "steps": [
+      {
+        "command": "node scripts/rulebook.mjs migrate --repo .",
+        "harnessPrompt": "Preview migrating this repository’s existing rules to Rulebook."
+      },
+      {
+        "command": "node scripts/rulebook.mjs migrate --repo . --apply",
+        "harnessPrompt": "Apply this repository’s reviewed Rulebook migration and generate the harness files."
+      },
+      {
+        "command": "node scripts/rulebook.mjs migrate --repo . --apply --remove-legacy",
+        "harnessPrompt": "After I approve removing the originals, migrate this checkout’s rules to Rulebook and clean up the legacy files."
+      }
+    ]
+  },
+  "# Configure hub-to-hub inheritance and mandatory packs\nnode scripts/rulebook.mjs hub extend \\\n  --hub plugin-site-rulebook-hub \\\n  --parent org-base-hub \\\n  --remote https://github.com/ryanhelms/org-base-hub.git \\\n  --packs base \\\n  --required-packs plugin-core\n\n# Subscribe a repository to multiple hubs in order\nnode scripts/rulebook.mjs hub subscribe --hub org-base-hub --packs base\nnode scripts/rulebook.mjs hub subscribe --hub plugin-site-rulebook-hub --packs plugin-full --after org-base-hub": {
+    "harnessPrompt": "Have plugin-site-rulebook-hub inherit the base pack from ryanhelms/org-base-hub and require plugin-core.\nSubscribe the project to the base pack from org-base-hub.\nSubscribe it to plugin-full from plugin-site-rulebook-hub after org-base-hub.",
+    "steps": [
+      {
+        "command": "node scripts/rulebook.mjs hub extend \\\n  --hub plugin-site-rulebook-hub \\\n  --parent org-base-hub \\\n  --remote https://github.com/ryanhelms/org-base-hub.git \\\n  --packs base \\\n  --required-packs plugin-core",
+        "harnessPrompt": "Have plugin-site-rulebook-hub inherit the base pack from ryanhelms/org-base-hub and require plugin-core."
+      },
+      {
+        "command": "node scripts/rulebook.mjs hub subscribe --hub org-base-hub --packs base",
+        "harnessPrompt": "Subscribe this project to the base pack from org-base-hub."
+      },
+      {
+        "command": "node scripts/rulebook.mjs hub subscribe --hub plugin-site-rulebook-hub --packs plugin-full --after org-base-hub",
+        "harnessPrompt": "Subscribe this project to plugin-full from plugin-site-rulebook-hub after org-base-hub."
+      }
+    ]
+  },
+  "# Stream a private personal GitHub hub on a new machine with zero git clone\nnode scripts/rulebook.mjs bootstrap --global --personal-remote github:ryanhelms/personal-rulebook-hub\n\n# Export local ~/.config/rulebook/{rules,policies} directly to GitHub or a secret Gist without creating a local clone\nnode scripts/rulebook.mjs hub export-personal --remote github:ryanhelms/personal-rulebook-hub --name ryanhelms-personal\n\n# Browse or subscribe to SSH, Google Drive, Cloudflare R2, or GitLab hubs in memory\nnode scripts/rulebook.mjs hub browse --remote ssh://ryan@homelab/srv/rulebook-hub\nnode scripts/rulebook.mjs hub subscribe --remote gdrive://folder/1AbCdEfGhIjKlMn --packs base\nnode scripts/rulebook.mjs hub subscribe --remote r2://helms-rules/org-hub.tar.gz --packs engineering-standards": {
+    "harnessPrompt": "Bootstrap my global rules from the private ryanhelms/personal-rulebook-hub on GitHub.\nAfter I approve the contents, export my global rules and policies there as ryanhelms-personal.\nBrowse the hub at /srv/rulebook-hub on homelab over SSH as ryan.\nSubscribe to the base pack from Google Drive folder 1AbCdEfGhIjKlMn.\nSubscribe to engineering-standards from the org-hub.tar.gz archive in the helms-rules R2 bucket.",
+    "steps": [
+      {
+        "command": "node scripts/rulebook.mjs bootstrap --global --personal-remote github:ryanhelms/personal-rulebook-hub",
+        "harnessPrompt": "Bootstrap my global rules from the private ryanhelms/personal-rulebook-hub on GitHub."
+      },
+      {
+        "command": "node scripts/rulebook.mjs hub export-personal --remote github:ryanhelms/personal-rulebook-hub --name ryanhelms-personal",
+        "harnessPrompt": "After I approve the contents, export my global rules and policies to ryanhelms/personal-rulebook-hub on GitHub under the name ryanhelms-personal."
+      },
+      {
+        "command": "node scripts/rulebook.mjs hub browse --remote ssh://ryan@homelab/srv/rulebook-hub",
+        "harnessPrompt": "Browse the Rulebook hub at /srv/rulebook-hub on homelab over SSH as ryan."
+      },
+      {
+        "command": "node scripts/rulebook.mjs hub subscribe --remote gdrive://folder/1AbCdEfGhIjKlMn --packs base",
+        "harnessPrompt": "Subscribe to the base pack from Google Drive folder 1AbCdEfGhIjKlMn."
+      },
+      {
+        "command": "node scripts/rulebook.mjs hub subscribe --remote r2://helms-rules/org-hub.tar.gz --packs engineering-standards",
+        "harnessPrompt": "Subscribe to engineering-standards from the org-hub.tar.gz archive in the helms-rules R2 bucket."
+      }
+    ]
+  },
   "# Promote a local project rule into the hub, add to a pack, and link locally\nnode scripts/rulebook.mjs hub store \\\n  --hub plugin-site-rulebook-hub \\\n  --from-repo-rule stacks/react-vite-plugin-site.md \\\n  --pack plugin-site \\\n  --link-local": "Promote stacks/react-vite-plugin-site.md from this project into the plugin-site pack in plugin-site-rulebook-hub and link the local rule to it.",
-  "node scripts/rulebook.mjs explain --repo .\nnode scripts/rulebook.mjs explain --repo . --rule core": "Explain which rules apply in this checkout and where they come from.\nThen trace the core rule specifically.",
-  "# Machine A: export global personal rules/policies & push to your private GitHub repo\nnode scripts/rulebook.mjs hub export-personal ~/GitHub/<user>/personal-rulebook --name personal --remote git@github.com:<user>/personal-rulebook.git\nnode scripts/rulebook.mjs hub push --hub personal\n\n# Machine B: 1-command onboarding on a fresh laptop or cloud devbox\nnode scripts/rulebook.mjs bootstrap --global --personal-remote git@github.com:<user>/personal-rulebook.git": "Export my global rules and policies to a hub named personal in my GitHub checkout and configure its private SSH remote.\nAfter I approve the content, push that personal hub.\nOn the new machine, bootstrap my global Rulebook settings from the same remote.",
-  "npm run dev:check\n# JSON output or skip unit tests during quick iteration:\nnode tools/dev.mjs check --json --skip-test": "Run the local Rulebook development checks.\nFor a quicker report, repeat them without unit tests and return JSON.",
-  "npm run dev:claude -- --cwd /path/to/test-repo\n# Or directly:\nclaude --plugin-dir /path/to/rulebook": "Launch Claude Code with this Rulebook checkout in my chosen test repository.\nAlternatively, load the local plugin directly from its directory.",
-  "npm run dev:antigravity -- on\nnpm run dev:antigravity -- status\nnpm run dev:antigravity -- off": "Link this Rulebook checkout to Antigravity for development.\nInspect the link status.\nRemove the development link when I finish testing.",
-  "npm run dev:codex -- --cwd /path/to/test-repo\n\n# Stage a clean vendor.json bundle (no .git/) into a local dev marketplace for full skill testing:\nnpm run dev:codex -- --sync-plugin --cwd /path/to/test-repo\nnpm run dev:codex -- --clean-plugin": "Launch Codex in my test repository with this Rulebook checkout.\nFor full skill testing, stage a clean plugin bundle in the local marketplace and launch Codex again.\nClean up the staged plugin when testing is done.",
+  "node scripts/rulebook.mjs explain --repo .\nnode scripts/rulebook.mjs explain --repo . --rule core": {
+    "harnessPrompt": "Explain which rules apply in this checkout and where they come from.\nThen trace the core rule specifically.",
+    "steps": [
+      {
+        "command": "node scripts/rulebook.mjs explain --repo .",
+        "harnessPrompt": "Explain which Rulebook rules apply in this checkout and where they come from."
+      },
+      {
+        "command": "node scripts/rulebook.mjs explain --repo . --rule core",
+        "harnessPrompt": "Trace the core Rulebook rule in this checkout and explain why it applies."
+      }
+    ]
+  },
+  "# Machine A: export global personal rules/policies & push to your private GitHub repo\nnode scripts/rulebook.mjs hub export-personal ~/GitHub/<user>/personal-rulebook --name personal --remote git@github.com:<user>/personal-rulebook.git\nnode scripts/rulebook.mjs hub push --hub personal\n\n# Machine B: 1-command onboarding on a fresh laptop or cloud devbox\nnode scripts/rulebook.mjs bootstrap --global --personal-remote git@github.com:<user>/personal-rulebook.git": {
+    "harnessPrompt": "Export my global rules and policies to a hub named personal in my GitHub checkout and configure its private SSH remote.\nAfter I approve the content, push that personal hub.\nOn the new machine, bootstrap my global Rulebook settings from the same remote.",
+    "steps": [
+      {
+        "command": "node scripts/rulebook.mjs hub export-personal ~/GitHub/<user>/personal-rulebook --name personal --remote git@github.com:<user>/personal-rulebook.git",
+        "harnessPrompt": "Export my global rules and policies to a hub named personal under ~/GitHub/<user>/personal-rulebook and configure the matching private GitHub SSH remote."
+      },
+      {
+        "command": "node scripts/rulebook.mjs hub push --hub personal",
+        "harnessPrompt": "After I approve the content, push my personal Rulebook hub to its configured remote."
+      },
+      {
+        "command": "node scripts/rulebook.mjs bootstrap --global --personal-remote git@github.com:<user>/personal-rulebook.git",
+        "harnessPrompt": "On the new machine, bootstrap my global Rulebook settings from my private personal-rulebook repository on GitHub over SSH."
+      }
+    ]
+  },
+  "npm run dev:check\n# JSON output or skip unit tests during quick iteration:\nnode tools/dev.mjs check --json --skip-test": {
+    "harnessPrompt": "Run the local Rulebook development checks.\nFor a quicker report, repeat them without unit tests and return JSON.",
+    "steps": [
+      {
+        "command": "npm run dev:check",
+        "harnessPrompt": "Run the local Rulebook development checks."
+      },
+      {
+        "command": "node tools/dev.mjs check --json --skip-test",
+        "harnessPrompt": "Run the local Rulebook development checks without unit tests and return JSON."
+      }
+    ]
+  },
+  "npm run dev:claude -- --cwd /path/to/test-repo\n# Or directly:\nclaude --plugin-dir /path/to/rulebook": {
+    "harnessPrompt": "Launch Claude Code with this Rulebook checkout in my chosen test repository.\nAlternatively, load the local plugin directly from its directory.",
+    "steps": [
+      {
+        "command": "npm run dev:claude -- --cwd /path/to/test-repo",
+        "harnessPrompt": "Launch Claude Code with this Rulebook checkout in my chosen test repository."
+      },
+      {
+        "command": "claude --plugin-dir /path/to/rulebook",
+        "harnessPrompt": "Launch Claude Code with the local Rulebook plugin loaded directly from its directory."
+      }
+    ]
+  },
+  "npm run dev:antigravity -- on\nnpm run dev:antigravity -- status\nnpm run dev:antigravity -- off": {
+    "harnessPrompt": "Link this Rulebook checkout to Antigravity for development.\nInspect the link status.\nRemove the development link when I finish testing.",
+    "steps": [
+      {
+        "command": "npm run dev:antigravity -- on",
+        "harnessPrompt": "Link this Rulebook checkout to Antigravity for development."
+      },
+      {
+        "command": "npm run dev:antigravity -- status",
+        "harnessPrompt": "Check the status of the Antigravity development link for this Rulebook checkout."
+      },
+      {
+        "command": "npm run dev:antigravity -- off",
+        "harnessPrompt": "Remove the Rulebook development link from Antigravity after testing."
+      }
+    ]
+  },
+  "npm run dev:codex -- --cwd /path/to/test-repo\n\n# Stage a clean vendor.json bundle (no .git/) into a local dev marketplace for full skill testing:\nnpm run dev:codex -- --sync-plugin --cwd /path/to/test-repo\nnpm run dev:codex -- --clean-plugin": {
+    "harnessPrompt": "Launch Codex in my test repository with this Rulebook checkout.\nFor full skill testing, stage a clean plugin bundle in the local marketplace and launch Codex again.\nClean up the staged plugin when testing is done.",
+    "steps": [
+      {
+        "command": "npm run dev:codex -- --cwd /path/to/test-repo",
+        "harnessPrompt": "Launch Codex in my test repository with this Rulebook checkout."
+      },
+      {
+        "command": "npm run dev:codex -- --sync-plugin --cwd /path/to/test-repo",
+        "harnessPrompt": "Stage a clean Rulebook plugin bundle in the local marketplace and launch Codex in my test repository for full skill testing."
+      },
+      {
+        "command": "npm run dev:codex -- --clean-plugin",
+        "harnessPrompt": "Clean up the Rulebook plugin staged for local Codex testing."
+      }
+    ]
+  },
   "npm --prefix site run sync:deps -- --dry-run": "Preview dependency updates for the site without modifying files.",
   "cd site && npm run hooks:install": "Work in the site directory.\nInstall the project's Git hooks.",
-  "# Default: inspect current workspace/hub + global scope + machine-tracked hubs\nnode scripts/rulebook.mjs optimize\n\n# Target 1-to-many repositories by path OR logical name from registry.json\nnode scripts/rulebook.mjs optimize --repo rulebook --repo plugin-site-rulebook-hub\n\n# Recursively discover all Rulebook projects & hubs under 1-to-many directories\nnode scripts/rulebook.mjs optimize --directory ~/GitHub/my-org --directory ~/work\n\n# Focused domain analyzers\nnode scripts/rulebook.mjs optimize rules\nnode scripts/rulebook.mjs optimize storage --keep-backups 5 --max-age-days 30\nnode scripts/rulebook.mjs optimize hubs\nnode scripts/rulebook.mjs optimize policies\n\n# Apply all low-risk Quick Wins (automatically backed up first via createBackupSnapshot)\nnode scripts/rulebook.mjs optimize apply --safe-only": "Analyze the current workspace, my global rules and tracked hubs.\nFocus the analysis on rulebook and plugin-site-rulebook-hub.\nDiscover and review projects under ~/GitHub/my-org and ~/work.\nCheck for redundant rules.\nCheck storage using a five-backup, 30-day retention policy.\nInspect hub subscriptions and inheritance.\nFind conflicting policies.\nAfter I review the findings, back up affected files and apply only the low-risk fixes.",
+  "# Default: inspect current workspace/hub + global scope + machine-tracked hubs\nnode scripts/rulebook.mjs optimize\n\n# Target 1-to-many repositories by path OR logical name from registry.json\nnode scripts/rulebook.mjs optimize --repo rulebook --repo plugin-site-rulebook-hub\n\n# Recursively discover all Rulebook projects & hubs under 1-to-many directories\nnode scripts/rulebook.mjs optimize --directory ~/GitHub/my-org --directory ~/work\n\n# Focused domain analyzers\nnode scripts/rulebook.mjs optimize rules\nnode scripts/rulebook.mjs optimize storage --keep-backups 5 --max-age-days 30\nnode scripts/rulebook.mjs optimize hubs\nnode scripts/rulebook.mjs optimize policies\n\n# Apply all low-risk Quick Wins (automatically backed up first via createBackupSnapshot)\nnode scripts/rulebook.mjs optimize apply --safe-only": {
+    "harnessPrompt": "Analyze the current workspace, my global rules and tracked hubs.\nFocus the analysis on rulebook and plugin-site-rulebook-hub.\nDiscover and review projects under ~/GitHub/my-org and ~/work.\nCheck for redundant rules.\nCheck storage using a five-backup, 30-day retention policy.\nInspect hub subscriptions and inheritance.\nFind conflicting policies.\nAfter I review the findings, back up affected files and apply only the low-risk fixes.",
+    "steps": [
+      {
+        "command": "node scripts/rulebook.mjs optimize",
+        "harnessPrompt": "Analyze the current workspace, my global rules and tracked hubs."
+      },
+      {
+        "command": "node scripts/rulebook.mjs optimize --repo rulebook --repo plugin-site-rulebook-hub",
+        "harnessPrompt": "Review Rulebook optimization opportunities in rulebook and plugin-site-rulebook-hub."
+      },
+      {
+        "command": "node scripts/rulebook.mjs optimize --directory ~/GitHub/my-org --directory ~/work",
+        "harnessPrompt": "Discover and review Rulebook projects and hubs under ~/GitHub/my-org and ~/work."
+      },
+      {
+        "command": "node scripts/rulebook.mjs optimize rules",
+        "harnessPrompt": "Check my Rulebook rules for redundancy and scope problems."
+      },
+      {
+        "command": "node scripts/rulebook.mjs optimize storage --keep-backups 5 --max-age-days 30",
+        "harnessPrompt": "Check Rulebook storage using a five-backup, 30-day retention policy."
+      },
+      {
+        "command": "node scripts/rulebook.mjs optimize hubs",
+        "harnessPrompt": "Inspect Rulebook hub subscriptions and inheritance for optimization opportunities."
+      },
+      {
+        "command": "node scripts/rulebook.mjs optimize policies",
+        "harnessPrompt": "Find conflicting or duplicate Rulebook policies."
+      },
+      {
+        "command": "node scripts/rulebook.mjs optimize apply --safe-only",
+        "harnessPrompt": "After I review the findings, back up affected files and apply only the low-risk Rulebook fixes."
+      }
+    ]
+  },
   "node .rules/sync.mjs --check": "Check that generated harness rules match the canonical rules without rewriting them.",
   ".rules/sync.mjs --check": "Check that generated harness rules match the canonical rules without rewriting them.",
   "sync.mjs --check": "Check that generated harness rules match the canonical rules without rewriting them.",
