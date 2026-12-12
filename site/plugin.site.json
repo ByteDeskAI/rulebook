@@ -13,18 +13,21 @@
     {
       "id": "claude",
       "label": "Claude Code",
+      "harnessPrompt": "Install Rulebook in Claude Code from ryanhelms/marketplace.",
       "command": "/plugin install rulebook --marketplace ryanhelms/marketplace",
       "note": "Restart Claude Code after install (or run claude --plugin-dir <path> for zero-install local dev)."
     },
     {
       "id": "codex",
       "label": "OpenAI Codex",
+      "harnessPrompt": "Add the ryanhelms marketplace on GitHub to Codex.",
       "command": "codex plugin marketplace add https://github.com/ryanhelms/marketplace",
       "note": "Enable rulebook@ryanhelms in /plugins."
     },
     {
       "id": "antigravity",
       "label": "Google Antigravity",
+      "harnessPrompt": "Copy Rulebook from this marketplace checkout to ~/.gemini/config/plugins/rulebook for Antigravity.",
       "command": "cp -R plugins/rulebook ~/.gemini/config/plugins/rulebook",
       "note": "Ships native .antigravity-plugin/plugin.json and mcp_config.json manifests."
     }
@@ -84,14 +87,17 @@
   "quickstart": [
     {
       "title": "Initialize canonical project rules with embedded CI sync",
+      "harnessPrompt": "Initialize Rulebook in this repository and include a standalone script for synchronizing rules.",
       "command": "node scripts/rulebook.mjs init --repo . --embed-sync"
     },
     {
       "title": "Subscribe to a shared rulebook hub pack",
+      "harnessPrompt": "Subscribe this repository to the plugin-full pack from rulebook-global-hub on GitHub at ryanhelms/rulebook-global-hub.",
       "command": "node scripts/rulebook.mjs hub subscribe --hub rulebook-global-hub --remote github:ryanhelms/rulebook-global-hub --packs plugin-full"
     },
     {
       "title": "Verify zero drift and harness budgets in CI",
+      "harnessPrompt": "Check the generated rules for drift without changing files.\nAudit this repository's Rulebook configuration.",
       "command": "node .rules/sync.mjs --check && node scripts/rulebook.mjs audit --repo ."
     }
   ],
