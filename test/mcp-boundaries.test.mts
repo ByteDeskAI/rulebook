@@ -106,6 +106,10 @@ test('hub choices and conditional arguments distinguish operational errors from 
   const hub_path=f.hub;
   await invoke(f,'rules_init',{});
   await invoke(f,'hub_init',{name:'team',hub_path,commit:false,git_init:false});
+  await invoke(f,'hub_register',{action:'register',name:'team',hub_path,set_default:true});
+  assert.match(await invoke(f,'hub_register',{}),/team/);
+  assert.match(await invoke(f,'hub_register',{action:'transports'}),/gist/);
+  assert.match(await invoke(f,'hub_sync',{push:true,hub_path:join(hub_path,'absent'),dry_run:true}),/does not exist/);
   await invoke(f,'hub_store',{hub_path,name:'example',mode:'always',body:'Check edits.',pack:'base',commit:false});
   assert.match(await invoke(f,'hub_browse',{hub_path,action:'read',rule_path:'example.md'}),/Check edits/);
   assert.match(await invoke(f,'hub_browse',{hub_path,action:'search',query:'example'}),/example/);
@@ -140,4 +144,122 @@ test('dashboard validates standalone actions and tabs before mutation',async t=>
     assert.equal(r.status,200);
     assert.match(await r.text(),action==='sync'?/No initialized scope/:/snapshot/);
   }
+});
+
+test('failed Starlark imports preserve existing policies across scopes',async t=>{
+  const f=setup(t);
+  const method='resources/templates/list';
+  assert.deepEqual(await handleRpc({jsonrpc:'2.0',id:8,method},f),{jsonrpc:'2.0',id:8,result:{resourceTemplates:[]}});
+  for(const scope of ['project','global']){
+    await invoke(f,'rules_init',{scope});
+    const request={scope,action:'import',id:'sample',starlark:"prefix_rule(pattern=['demo'], decision='prompt')"};
+    assert.match(await invoke(f,'policy_manage',request),/"sync":/);
+    const initial=await invoke(f,'policy_manage',{scope});
+    assert.match(initial,/demo/);
+    for(const starlark of ['# empty',request.starlark+"\nnetwork_rule(host='missing'",'prefix_rule(pattern=[)])']){
+      assert.match(await invoke(f,'policy_manage',{...request,starlark}),/errors/);
+      assert.equal(await invoke(f,'policy_manage',{scope}),initial);
+    }
+    assert.doesNotMatch(await invoke(f,'policy_manage',{...request,description:'testing',sync:false}),/"sync":/);
+    assert.doesNotMatch(await invoke(f,'policy_manage',{scope,id:'sample',action:'remove',sync:false}),/"sync":/);
+  }
+});
+
+test('SSE reconnect prioritizes UI reload over stale data and handles Last-Event-ID',async t=>{
+  const f=setup(t);
+  const opened:string[]=[];
+  const server=await startDashboardServer({...f,launchBrowser:url=>opened.push(url)});
+  t.after(()=>server.close());
+  assert.deepEqual(opened,[server.url]);
+  for(const [suffix,expected] of [['?ui=old&since=old','ui-reload'],['','snapshot']] as const){
+    const response=await fetch(server.url+'/api/events'+suffix,{headers:{'Last-Event-ID':'old'},signal:AbortSignal.timeout(5000)});
+    assert.equal(response.status,200);
+    const reader=response.body?.pipeThrough(new TextDecoderStream()).getReader();
+    assert.ok(reader);
+    let text='';
+    try {
+      while(!text.includes('event: '+expected)){
+        const part=await reader.read();
+        assert.ok(!part.done);
+        text+=part.value;
+      }
+      assert.match(text,/event: ready/);
+      assert.ok(text.includes('event: '+expected));
+      if(expected==='ui-reload')assert.doesNotMatch(text,/event: snapshot/);
+      else assert.match(text,/"changedScope":"reconnect"/);
+    } finally {await reader.cancel();}
+  }
+});
+
+test('global MCP previews, missing hubs and invalid drafts return actionable responses',async t=>{
+  const f=setup(t);
+  delete f.env['RULEBOOK_NO_AUTO_BOOTSTRAP'];
+  const stream=new PassThrough();
+  await serveMcp(Readable.from(['{"jsonrpc":"2.0","method":"ping","id":1}\n']),stream,f);
+  assert.equal(stream.readableLength>0,true);
+  const global={scope:'global'};
+  await invoke(f,'rules_init',{...global,force:true});
+  await invoke(f,'rules_init',{force:true});
+  for(const scope of ['project','global']){
+    const options={scope,mode:'glob',name:'missing-paths',body:'Content'};
+    assert.match(await invoke(f,'rules_upsert',options),/guidance/);
+    assert.match(await invoke(f,'rules_restore',{scope,backup_id:'absent'}),/false/);
+  }
+  for(const tool of ['rules_migrate_config','rules_bootstrap','rules_adopt','rules_absorb']){
+    assert.match(await invoke(f,tool,{...global,dry_run:true}),/dryRun|absorbedCount/);
+  }
+  await invoke(f,'rules_migrate',{dry_run:true});
+  await invoke(f,'rules_simulate',{...global,harness:'codex'});
+  await invoke(f,'hub_sync',{...global,check:true});
+  await invoke(f,'hub_init',{from_global:true,hub_path:f.hub,dry_run:true});
+  const remote='github:sample/example';
+  await invoke(f,'hub_init',{from_global:true,remote,dry_run:true,pack:'base',include_policies:false,
+    policy_ids:[],link_global:false,commit:false,default_branch:'next'});
+  for(const tool of ['hub_extend','hub_browse','hub_store']){
+    assert.match(await invoke(f,tool,{hub_name:'missing'}),/false/);
+  }
+  assert.match(await invoke(f,'docs_read',{uri:'missing'},true),/not found/);
+  await invoke(f,'hub_init',{hub_path:f.hub,name:'team',git_init:false,commit:false});
+  const team={hub_path:f.hub,hub_name:'team'};
+  await invoke(f,'hub_extend',{...team,parent_name:'parent'});
+  await invoke(f,'hub_store',{...team,from_repo_rule:'core',dry_run:true});
+  await invoke(f,'hub_store',{...team,policy_id:'invalid',dry_run:true});
+  await invoke(f,'hub_sync',{...team,push:true,dry_run:true});
+  await invoke(f,'hub_subscribe',{...team,...global,pull:false});
+  await invoke(f,'hub_subscribe',{...global,action:'reorder',order:['team']});
+  await invoke(f,'hub_subscribe',{...global,action:'unsubscribe',hub_name:'team'});
+});
+
+import {writeFileSync} from 'node:fs';
+import {saveGlobalConfig,saveProjectConfig} from '../lib/config.mjs';
+import {formatDashboardSummaryText} from '../lib/dashboard.mjs';
+
+test('dashboard relates inherited packs and include subscriptions despite invalid neighbors',t=>{
+  const f=setup(t);
+  const {env,defaultCwd,hub}=f;
+  const parent=join(hub,'GitHub','example','parent');
+  const child=join(hub,'child');
+  const broken=join(hub,'broken');
+  mkdirSync(broken,{recursive:true});
+  for(const [dir,name] of [[parent,'parent'],[child,'child']] as const){
+    for(const sub of ['rules','policies','packs'])mkdirSync(join(dir,sub),{recursive:true});
+    writeFileSync(join(dir,'rulebook-hub.json'),JSON.stringify({name,version:2,defaultPacks:['base'],
+      extends:name==='child'?[{name:'parent',path:parent,packs:['base']}]:[]}));
+    writeFileSync(join(dir,'packs/base.json'),JSON.stringify({name:'base',extends:name==='child'?['parent:base']:[],rules:['sample.md']}));
+    writeFileSync(join(dir,'rules/sample.md'),name==='child'?'---\nmode: glob\npaths: ["src/**"]\n---\nScoped':'Legacy');
+    writeFileSync(join(dir,'policies/invalid.json'),'{');
+  }
+  const hubs=[{name:'parent',include:['sample.md']},{name:'child'},{name:'broken',enabled:false}];
+  saveGlobalConfig({global:{installed:true,hubs},hubs:{parent:{path:parent},child:{path:child,remote:'gitlab:group/child'},broken:{path:broken}}},env);
+  saveProjectConfig(defaultCwd,{hubs});
+  const snap=buildRulebookDashboardSnapshot(f);
+  assert.equal(snap.hubs.find(h=>h.name==='parent')?.org,'example');
+  assert.equal(snap.hubs.find(h=>h.name==='child')?.org,'group');
+  assert.equal(snap.hubs.find(h=>h.name==='broken')?.ok,false);
+  const edges=snap.graph.edges;
+  assert.ok(edges.some(e=>e.kind==='pack-extends' && e.from==='pack:parent:base'));
+  assert.ok(edges.some(e=>e.kind==='hub-extends' && e.label==='base'));
+  assert.ok(edges.some(e=>e.kind==='subscribes' && e.label==='1 includes'));
+  assert.ok(edges.some(e=>e.kind==='subscribes' && e.label==='default'));
+  assert.match(formatDashboardSummaryText(snap,{dashboardUrl:'http://localhost/'}),/Local Browser URL/);
 });

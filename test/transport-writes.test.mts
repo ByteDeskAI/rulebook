@@ -180,3 +180,142 @@ test('archive subprocess fallback uses isolated local fixtures and reports nonze
   assert.match(failed.error??'',/failed/);
   await assert.rejects(fetchHub(remote,{...environment,RULEBOOK_GIT_BIN:join(root,'missing')}),/ENOENT/);
 });
+
+test('bucket pages decode opaque cursors and reject incomplete listings before downloading objects',async t=>{
+  const {requests,send}=fake(t);
+  const page=(text:string)=>new Response('<ListBucketResult xmlns="example">'+text+'</ListBucketResult>');
+  const next='<NextContinuationToken>a&amp;b+/=</NextContinuationToken>';
+  const item='<Key>prefix/rules/a&amp;lt;b.md</Key>';
+  const remote='s3://example/prefix';
+  send(page(item+next),page(item+'<Key>outside/rules/skip.md</Key><Key>prefix/rules/two.md</Key>'),new Response('a'),new Response('b'));
+  const snap=await fetchHub(remote,anonymous);
+  assert.deepEqual(snap.rules.map(rule=>[rule.relPath,rule.body]),[['a&lt;b.md','a'],['two.md','b']]);
+  assert.equal(requests[1]?.url.searchParams.get('continuation-token'),'a&b+/=');
+  assert.equal(requests.length,4);
+  send(page(item+next),page(next));
+  await assert.rejects(fetchHub(remote),/Repeated bucket page token/);
+  send(page(item+'<IsTruncated>true</IsTruncated>'));
+  await assert.rejects(fetchHub(remote),/continuation token/);
+  send(new Response('unexpected'));
+  await assert.rejects(fetchHub(remote),/Invalid bucket listing/);
+  send(page(item+next),error());
+  await assert.rejects(fetchHub(remote),/Failed listing/);
+  assert.equal(requests.filter(r=>!r.url.searchParams.has('list-type')).length,2);
+});
+
+test('root bucket scans keep at most eight object downloads in flight',async t=>{
+  let active=0;
+  let peak=0;
+  const keys=Array.from({length:25},(_,i)=>'<Key>rules/'+i+'.md</Key>').join('');
+  t.mock.method(globalThis,'fetch',async (url:string):Promise<Response>=>{
+    if(url.includes('list-type'))return new Response('<ListBucketResult>'+keys+'</ListBucketResult>');
+    peak=Math.max(peak,++active);
+    await new Promise<void>(resolve=>setImmediate(resolve));
+    active--;
+    return new Response('text');
+  });
+  assert.equal((await fetchHub('s3://example',anonymous)).rules.length,25);
+  assert.equal(peak,8);
+});
+
+test('static manifest listings retain shared references and tolerate absent optional packs',async t=>{
+  const {requests,send}=fake(t);
+  send(Response.json({name:'demo',defaultPacks:['base'],requiredPacks:['more'],packs:['absent','other:remote']}),error(),
+    Response.json({extends:['more','other:base'],rules:['a.md'],policies:['demo.json']}),
+    Response.json({extends:['base'],rules:['rules/a.md']}),new Response('a'),Response.json({id:'demo',rules:[]}));
+  const result=await fetchHub('https://example.org/guide/',{...anonymous,RULEBOOK_HTTP_BEARER_TOKEN:'fixture'});
+  assert.equal(result.files['rules/a.md'],'a');
+  assert.equal(requests.length,6);
+  assert.equal(requests[0]?.url.pathname,'/guide/rulebook-hub.json');
+  assert.match(result.revision??'',/^[a-f0-9]{40}$/);
+});
+
+test('GitHub tarballs preserve explicit refs, anonymous HEAD fallback and archive validators',async t=>{
+  const {send,requests}=fake(t);
+  const remote='github:team/project';
+  const tar=():Response=>new Response(new Uint8Array(createTarArchive({'root/rules/sample.md':'Sample'})));
+  send(error(),error(),tar());
+  const head=await fetchHub(remote,anonymous);
+  assert.equal(head.ref,null);
+  assert.match(head.revision??'',/^[a-f0-9]{40}$/);
+  assert.equal(head.etag,null);
+  assert.match(String(requests.at(-1)?.url),/tar.gz\/HEAD$/);
+  const archive=tar();
+  archive.headers.set('etag','"v1"');
+  send(Response.json({}),archive);
+  const pinned=await fetchHub(remote+'@stable');
+  assert.equal(pinned.ref,'stable');
+  assert.equal(pinned.etag,'"v1"');
+  assert.equal(pinned.files['rules/sample.md'],'Sample');
+  send(new Response(null,{status:404}));
+  await assert.rejects(fetchHub(remote),/check repository access/);
+});
+
+test('anonymous Gist revisions and GitLab archive reads retain the chosen source',async t=>{
+  const {send,requests}=fake(t);
+  send(Response.json({files:{'sample.md':{truncated:true,raw_url:'https://example.org/raw'}}}),new Response('Read'));
+  const {locator,transport}=adapter('gist:abcd1234');
+  const read=await transport.fetchSnapshot({...locator,ref:'revision'},{env:anonymous});
+  assert.ok(!('notModified' in read) && read.files['rules/sample.md']==='Read');
+  assert.match(String(requests[0]?.url),/abcd1234\/revision$/);
+  send(new Response(new Uint8Array(createTarArchive({'root/rules/sample.md':'Sample'}))));
+  const gitlab=await fetchHub('gitlab:team/demo@tag',{...anonymous,RULEBOOK_GITLAB_API_URL:'https://example.org/v4/'});
+  assert.match(gitlab.revision??'',/^[a-f0-9]{40}$/);
+  assert.equal(requests.at(-1)?.url.hostname,'example.org');
+  assert.equal(requests.at(-1)?.url.searchParams.get('sha'),'tag');
+});
+
+test('first writes do not require a prior snapshot and support empty files',async t=>{
+  const {send,requests}=fake(t);
+  const update={message:'',upserts:{'rules/empty.md':''}};
+  for(const source of ['gitlab:team/demo','s3://example','gdrive:bundle']){
+    const {locator,transport}=adapter(source);
+    assert.ok(transport.pushChanges);
+    if(source.startsWith('gdrive')) send(Response.json({name:'rules.zip'}));
+    send(Response.json({}));
+    const result=await transport.pushChanges(locator,update,{env});
+    assert.ok(result.ok,JSON.stringify(result));
+    if(source.startsWith('gitlab')) assert.match(String(requests.at(-1)?.body),/"create"/);
+    if(source.startsWith('s3')) assert.match(String(requests.at(-1)?.url),/rules\/empty.md/);
+  }
+});
+
+test('archive revision precedence uses ETags then content digests when metadata is absent',async t=>{
+  const {send}=fake(t);
+  for(const source of ['s3://example/demo.zip','https://example.org/demo.zip']){
+    for(const etag of [null,'"snapshot"']){
+      const response=new Response(new Uint8Array(createZipArchive(sample)));
+      if(etag)response.headers.set('etag',etag);
+      send(response);
+      const snapshot=await fetchHub(source);
+      assert.equal(snapshot.etag,etag);
+      assert.match(snapshot.revision??'',etag?/^snapshot$/:/^[a-f0-9]{40}$/);
+    }
+  }
+  send(Response.json({name:'minimal'},{headers:{etag:'"minimal"'}}),Response.json({rules:['one.md']}),new Response('One'));
+  const minimal=await fetchHub('https://example.org/minimal/');
+  assert.equal(minimal.revision,'minimal');
+  assert.equal(minimal.files['rules/one.md'],'One');
+  send(Response.json({}),new Response(new Uint8Array(createZipArchive(sample))));
+  assert.match((await fetchHub(bundle)).revision??'',/^[a-f0-9]{40}$/);
+});
+
+test('Drive caps recursion for deeply nested and irrelevant folders',async t=>{
+  const {send,requests}=fake(t);
+  const other={...folder,name:'ignored'};
+  send(Response.json({mimeType:folderType}),list(folder,other),
+    ...Array.from({length:6},()=>list(folder)),...Array.from({length:3},()=>list(other)));
+  await assert.rejects(fetchHub(drive),/neither rulebook-hub.json nor any canonical Markdown/);
+  assert.equal(requests.length,11);
+});
+
+test('empty repositories accept a seed write without a commit object',async t=>{
+  const {send,requests}=fake(t);
+  const {locator,transport}=adapter('github:team/demo');
+  assert.ok(transport.pushChanges);
+  send(new Response(null,{status:409}),Response.json({}));
+  const result=await transport.pushChanges({...locator,host:null},{branch:'main',message:'',upserts:{'rules/base.md':'Base'}},{env});
+  assert.ok(result.ok);
+  assert.equal(result.revision,null);
+  assert.match(String(requests.at(-1)?.body),/initialize rulebook hub/);
+});

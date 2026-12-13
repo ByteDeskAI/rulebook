@@ -6,8 +6,8 @@ status: stable
 tags: [optimize, wizard, hygiene, registry, hubs, storage, policies, nudges]
 generated:
   by: rulebook/0.9.0
-  at: "2026-12-13T23:56:00Z"
-stale_after: "2027-06-11T23:56:00Z"
+  at: "2026-12-13T23:09:00Z"
+stale_after: "2027-06-11T23:09:00Z"
 ---
 
 # Optimization, Machine Registry & Lifecycle Nudges
@@ -15,6 +15,8 @@ stale_after: "2027-06-11T23:56:00Z"
 While `rules_audit` enforces correctness and hard provider limits, the **Optimization Suite** (`optimize`, `optimize_rules`, `optimize_rule_storage`, `optimize_hubs`, `optimize_policies`, `optimize_apply`, and the `rulebook-optimize` skill) continuously eliminates cross-scope double-loading, broken hub subscriptions, unfactored hub overlap, stale storage artifacts, and unguarded prose prohibitions.
 
 ## How optimization decisions work
+
+Each optimizer command has a typed payload tied to its action kind. If an apply request includes an unknown action ID, Rulebook rejects the entire selection before writing files. Refresh the report and select current IDs. Rule formatting, pack cleanup and policy deduplication replace each file atomically.
 
 The second argument to `optimizeAll` accepts per-call strategies for rules, storage, hubs and policies. Each strategy supplies a domain and an `analyze` method. The aggregator checks both the declared domain and the domain in the result. Unspecified domains keep their built-in strategies. Rule comparisons reuse token and shingle indexes within a single analysis.
 
@@ -54,7 +56,11 @@ node scripts/rulebook.mjs optimize policies
 node scripts/rulebook.mjs optimize apply --safe-only
 ```
 
+Resolve a relative subscription path from the subscribing project. Relative directory and explicit hub selectors use the requested working directory. Home-relative paths use the selected user home.
+
 ## Domain Analyzers & Safe Auto-Fixes
+
+The hub optimizer offers a pull when a completed freshness check finds pending changes. It leaves unresolved hubs and local conflicts for review. A successful pull removes the suggestion on the next scan.
 
 Each domain returns a typed scorecard. Scores start at 100. Each error costs 18 points, each warning costs 8 and each informational action costs 3. Semantic review packets cost 4 points each up to a combined 18. Scores stop at zero. Grades A, B, C and D start at 92, 82, 70 and 55 respectively. Lower scores receive F.
 
@@ -64,6 +70,8 @@ Each domain returns a typed scorecard. Scores start at 100. Each error costs 18 
 | **Storage** | `optimize_rule_storage` / `optimize storage` | Backup snapshot retention pruning (`backups/` & `.rules/.backups/`, preserving newest snapshots), orphaned remote hub clones (`cache/`), untracked `rules/hub/` remnants, stale `.manifest.json` / drift, outdated embedded `.rules/sync.mjs`, `.rules/.gitignore` repair, v1/v2 → v3 config migration, unmanaged native files, and `config.harnesses` vs `harness-discovery@1` alignment | Confirming whether newly detected machine harnesses should be added to committed project `.rules/config.json` |
 | **Hubs** | `optimize_hubs` / `optimize hubs` | Pack names mistakenly placed in `include[]` instead of `packs[]` (auto-moved to `packs[]`), unknown pack/rule references with fuzzy hints, redundant `include[]` entries already covered by packs, upstream hub updates, pack duplicate/missing rule cleanup, orphan hub rules, and cross-repo shared local rules | Refactoring overlapping hubs with `hub_extend` inheritance (`extends`) and promoting duplicated local rules across ≥2 tracked repos via `hub_store` |
 | **Policies** | `optimize_policies` / `optimize policies` | Duplicate rule entries inside `policies/*.json`, project rules redundant with global policies, contradictory decisions on identical patterns, and shadowed/unreachable command prefix rules (where a shorter stricter prefix always wins) | Graduating imperative CLI prohibitions in Markdown prose (e.g. ``Never run `git commit --no-verify` ``) into deterministic `policy-guard@1` / Codex Starlark rules via `policy_manage` |
+
+Before suggesting removal of a local hub override, Rulebook compares the normalized text, mode, paths, harness selection, description, priority, explicit ID and lifecycle metadata. An override that changes any of those settings stays in place.
 
 ## Auto-Optimization vs. Structured Conflict Interviews (`questions[]`)
 

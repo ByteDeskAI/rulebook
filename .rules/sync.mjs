@@ -1206,12 +1206,35 @@ function decodeConfig(text, check) {
 }
 
 
+
+
+/** @import {Homes} from './config-contracts.mjs' */
+
+/** Explicit overrides take precedence over provider paths and platform defaults.
+ * @param {NodeJS.ProcessEnv} env
+ * @param {(id:keyof Homes)=>string|null} [fromSpi]
+ * @returns {Homes}
+ */
+function resolveLocalHomes(env, fromSpi = () => null) {
+  const home = path.resolve(env['HOME'] || env['USERPROFILE'] || os.homedir());
+  return {
+    claude: path.resolve(env['CLAUDE_CONFIG_DIR'] || fromSpi('claude') || path.join(home, '.claude')),
+    codex: path.resolve(env['CODEX_HOME'] || fromSpi('codex') || path.join(home, '.codex')),
+    antigravity: path.resolve(env['GEMINI_CONFIG_DIR'] || fromSpi('antigravity') || path.join(home, '.gemini', 'config')),
+    cursor: path.resolve(env['CURSOR_CONFIG_DIR'] || fromSpi('cursor') || path.join(home, '.cursor')),
+    copilot: path.resolve(env['COPILOT_CONFIG_DIR'] || fromSpi('copilot') || path.join(home, '.copilot')),
+    windsurf: path.resolve(env['WINDSURF_CONFIG_DIR'] || fromSpi('windsurf') || path.join(home, '.codeium', 'windsurf')),
+  };
+}
+
+
 // Repository & global config (v3), canonical rule discovery, v2->v3 config migration, and safe path utilities.
 
 
 
 
 /** @import { ProjectConfig, ProjectSource, GlobalConfig, GlobalSource, GlobalOptions, Subscription, Homes, LoadedProject, LoadedGlobal, LocalSource, LoadedLocal, CanonicalRule, RuleChange, Manifest, HubLock, LockedFile, LockedHub, MigrationOptions, MigrationChange, Migration } from './config-contracts.mjs' */
+
 
 
 
@@ -1486,19 +1509,7 @@ function resolveHarnessHomes(env = process.env) {
       windsurf: res.windsurf,
     };
   }
-  const home = path.resolve(env['HOME'] || env['USERPROFILE'] || os.homedir());
-  return {
-    claude: env['CLAUDE_CONFIG_DIR'] ? path.resolve(env['CLAUDE_CONFIG_DIR']) : path.join(home, '.claude'),
-    codex: env['CODEX_HOME'] ? path.resolve(env['CODEX_HOME']) : path.join(home, '.codex'),
-    antigravity: env['GEMINI_CONFIG_DIR']
-      ? path.resolve(env['GEMINI_CONFIG_DIR'])
-      : path.join(home, '.gemini', 'config'),
-    cursor: env['CURSOR_CONFIG_DIR'] ? path.resolve(env['CURSOR_CONFIG_DIR']) : path.join(home, '.cursor'),
-    copilot: env['COPILOT_CONFIG_DIR'] ? path.resolve(env['COPILOT_CONFIG_DIR']) : path.join(home, '.copilot'),
-    windsurf: env['WINDSURF_CONFIG_DIR']
-      ? path.resolve(env['WINDSURF_CONFIG_DIR'])
-      : path.join(home, '.codeium', 'windsurf'),
-  };
+  return resolveLocalHomes(env);
 }
 
 /** @param {Partial<Subscription>|null} raw @returns {Subscription|undefined} */
@@ -1965,9 +1976,14 @@ function readHubLockAt(file) {
   }
 }
 
-/** @param {HubLock|null} lock @param {Subscription|null} [fallbackSub] @returns {HubLock|null} */
-function upgradeHubLockV1ToV2(lock, fallbackSub = null) {
+/** @param {HubLock|null} lock @param {Subscription|null|undefined} legacy @param {Subscription[]} subscriptions @returns {HubLock|null} */
+function upgradeHubLockV1ToV2(lock, legacy, subscriptions) {
   if (!lock || typeof lock !== 'object' || lock.version === HUB_LOCK_VERSION) return null;
+  // A lock can outlive migration of the config from hub to hubs. Never guess
+  // from array order when multiple subscriptions could own the old files.
+  const fallbackSub = lock.hub
+    ? subscriptions.find(sub => sub.name === lock.hub)
+    : legacy ?? (subscriptions.length === 1 ? subscriptions[0] : null);
   const hubName = lock.hub || fallbackSub?.name || null;
   /** @type {Record<string,LockedFile>} */
   const nextFiles = {};
@@ -2094,7 +2110,7 @@ function migrateConfig({
     }
 
     const rawLock = migrationLock(lockFile);
-    const nextLock = upgradeHubLockV1ToV2(rawLock, legacyHub);
+    const nextLock = upgradeHubLockV1ToV2(rawLock, legacyHub, mergedHubs);
     if (nextLock) {
       changes.push({
         file: lockFile,
@@ -2187,7 +2203,7 @@ function migrateConfig({
   }
 
   const rawLock = migrationLock(lockFile);
-  const nextLock = upgradeHubLockV1ToV2(rawLock, legacyHub);
+  const nextLock = upgradeHubLockV1ToV2(rawLock, legacyHub, mergedHubs);
   if (nextLock) {
     changes.push({
       file: `${RULES_DIR_NAME}/${HUB_LOCK_FILE_NAME}`,
@@ -2944,8 +2960,12 @@ function tokenizeStarlark(input) {
           i += 1;
         }
       }
-      if (src.charAt(i) === quote) i += 1;
-      tokens.push({ type: 'string', value: val });
+      if (i === src.length) {
+        tokens.push({type:'invalid', value:'unterminated string'});
+      } else {
+        i += 1;
+        tokens.push({type:'string', value:val});
+      }
       continue;
     }
     if (/[A-Za-z_]/.test(ch)) {
@@ -2957,6 +2977,7 @@ function tokenizeStarlark(input) {
       tokens.push({ type: 'ident', value: ident });
       continue;
     }
+    tokens.push({type:'invalid', value:'unexpected character ' + ch});
     i += 1;
   }
   return tokens;
@@ -2970,59 +2991,64 @@ function parseStarlarkPolicy(rawText, sourceLabel = '<policy.rules>') {
   const rules = [];
   const errors = [];
 
-  const peek = () => tokens[pos] || null;
-  const next = () => tokens[pos++] || null;
+  /** @param {string} mark @returns {boolean} */
+  function consume(mark) {
+    const token = tokens[pos];
+    if (token?.type !== 'punct' || token.value !== mark) return false;
+    pos++;
+    return true;
+  }
+
+  /** @param {string} end @param {()=>void} item @returns {void} */
+  function sequence(end, item) {
+    while (!consume(end)) {
+      if (!tokens[pos]) throw new SyntaxError('expected ' + end);
+      item();
+      if (consume(end)) return;
+      if (!consume(',')) throw new SyntaxError('expected comma or ' + end);
+    }
+  }
 
   /** @returns {P.Literal} */
-  const parseValue = () => {
-    const tok = peek();
-    if (!tok) return null;
-    if (tok.type === 'string') {
-      next();
-      return tok.value;
+  function parseValue() {
+    if (consume('[')) {
+      /** @type {P.Literal[]} */
+      const values = [];
+      sequence(']', () => { values.push(parseValue()); });
+      return values;
     }
-    if (tok.type === 'ident') {
-      next();
-      if (tok.value === 'True') return true;
-      if (tok.value === 'False') return false;
-      if (tok.value === 'None') return null;
-      return tok.value;
+    const token = tokens[pos++];
+    if (!token || token.type === 'punct') throw new SyntaxError('expected value');
+    if (token.type === 'invalid') throw new SyntaxError(token.value);
+    if (token.type === 'ident') {
+      if (token.value === 'True') return true;
+      if (token.value === 'False') return false;
+      if (token.value === 'None') return null;
     }
-    if (tok.type === 'punct' && tok.value === '[') {
-      next();
-      const arr = [];
-      while (peek() && !(peek()?.type === 'punct' && peek()?.value === ']')) {
-        arr.push(parseValue());
-        if (peek()?.type === 'punct' && peek()?.value === ',') next();
-      }
-      if (peek()?.type === 'punct' && peek()?.value === ']') next();
-      return arr;
-    }
-    next();
-    return null;
-  };
+    return token.value;
+  }
 
   while (pos < tokens.length) {
-    const tok = next();
-    if (tok?.type !== 'ident' || !['prefix_rule', 'network_rule', 'host_executable'].includes(tok.value)) {
-      continue;
-    }
-    if (!(peek()?.type === 'punct' && peek()?.value === '(')) {
+    const tok = tokens[pos++];
+    if (tok?.type !== 'ident' || !['prefix_rule', 'network_rule', 'host_executable'].includes(tok.value)) continue;
+    if (!consume('(')) {
       errors.push(`${sourceLabel}: expected "(" after ${tok.value}`);
       continue;
     }
-    next(); // '('
     /** @type {Record<string,P.Literal>} */
-    const kwargs = {};
-    while (peek() && !(peek()?.type === 'punct' && peek()?.value === ')')) {
-      const kTok = next();
-      if (kTok?.type === 'ident' && peek()?.type === 'punct' && peek()?.value === '=') {
-        next(); // '='
-        kwargs[kTok.value] = parseValue();
-      }
-      if (peek()?.type === 'punct' && peek()?.value === ',') next();
+    const kwargs = Object.create(null);
+    try {
+      sequence(')', () => {
+        const key = tokens[pos++];
+        if (key?.type !== 'ident' || !consume('=')) throw new SyntaxError('expected named argument');
+        if (Object.hasOwn(kwargs, key.value)) throw new SyntaxError('duplicate argument ' + key.value);
+        kwargs[key.value] = parseValue();
+      });
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+      errors.push(`${sourceLabel}: ${tok.value}: ${error.message}`);
+      break;
     }
-    if (peek()?.type === 'punct' && peek()?.value === ')') next();
 
     if (tok.value === 'prefix_rule') {
       const decision = normalizeDecision(kwargs['decision'] ?? 'allow');
@@ -4265,7 +4291,7 @@ function planProjections(repoRoot, change = null, registry = defaultHarnessRegis
   const lock = readHubLockAt(hubLockPath(root));
   const hubOrder = Array.isArray(lock?.resolvedOrder) && lock.resolvedOrder.length > 0
     ? lock.resolvedOrder
-    : (config.hubs || []).map((h) => h.name).filter(name => name !== undefined).filter(Boolean);
+    : config.hubs.map((h) => h.name).filter(name => name !== undefined).filter(Boolean);
   const rules = loadCanonicalRules(root, change);
   const resolved = resolveValidRulesWithOverrides(rules, { hubOrder, lock, supported: registry.ids });
   const errors = [...configErrors, ...resolved.errors];
@@ -4331,7 +4357,7 @@ function planProjections(repoRoot, change = null, registry = defaultHarnessRegis
     root,
     enabled,
     policies: loadedPolicies.policies,
-    prevManagedSettings: prevManifest.managedSettingsEntries || {},
+    prevManagedSettings: prevManifest.managedSettingsEntries,
   });
   errors.push(...policyPlan.errors);
   for (const [dest, entry] of policyPlan.projections.entries()) {
@@ -4642,7 +4668,7 @@ function synchronizeProject(root, plan, { check = false, force = false, change =
 // Build a self-contained zero-dependency `.rules/sync.mjs` script by bundling the core pure ESM files.
 /** @param {string} libDir @returns {string} */
 function buildEmbeddedSyncScript(libDir) {
-  const files = ['transaction.mjs', 'journal.mjs', 'governance.mjs', 'frontmatter.mjs', 'globs.mjs', 'config-decode.mjs', 'config.mjs', 'harness-registry.mjs', 'adapters.mjs', 'policy.mjs', 'compiler.mjs'];
+  const files = ['transaction.mjs', 'journal.mjs', 'governance.mjs', 'frontmatter.mjs', 'globs.mjs', 'config-decode.mjs', 'harness-homes.mjs', 'config.mjs', 'harness-registry.mjs', 'adapters.mjs', 'policy.mjs', 'compiler.mjs'];
   const header = [
     '#!/usr/bin/env node',
     `// rulebook-sync-version: ${PLUGIN_VERSION}`,

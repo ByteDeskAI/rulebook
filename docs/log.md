@@ -2,6 +2,16 @@
 
 ## 2026-12-13
 
+- Documented the [strict coverage gate and shared harness home resolution](workflows/local-development.md#typed-regression-tests) and [metadata checks for redundant hub overrides](workflows/optimization-and-hygiene.md#domain-analyzers--safe-auto-fixes).
+
+- Documented [typed optimizer commands and stale selections](workflows/optimization-and-hygiene.md#how-optimization-decisions-work), [guard ordering](reference/cli-and-mcp.md#input-validation) and the pagination coverage gate.
+
+- Documented [paginated bucket reads](workflows/hub-and-packs.md#cloneless-multi-provider-streaming-transports) and [legacy lock association](workflows/global-and-migration.md).
+
+- Synced the global coverage standard and documented [hub freshness and path resolution](workflows/optimization-and-hygiene.md#domain-analyzers--safe-auto-fixes), [snapshot reuse and reconnect behavior](workflows/local-development.md#typed-regression-tests).
+
+- Documented [CLI and MCP policy import validation](reference/cli-and-mcp.md#input-validation) and shared handling of optional arguments.
+
 - Documented [transport failures and archive root handling](workflows/hub-and-packs.md#cloneless-multi-provider-streaming-transports) and the [shared watcher fallback](workflows/local-development.md#typed-regression-tests). Raised CI floors to 96% lines and statements, 99% functions and 86% branches.
 
 - Extended strict checking to the full plugin runtime, raised line and statement floors to 95% and documented [CLI and MCP validation](reference/cli-and-mcp.md#input-validation), dashboard action errors and workspace byte counts.
