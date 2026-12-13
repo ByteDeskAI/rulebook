@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+- Extended strict checking to the full plugin runtime, raised line and statement floors to 95% and documented [CLI and MCP validation](reference/cli-and-mcp.md#input-validation), dashboard action errors and workspace byte counts.
+
 - Updated GitHub links and setup examples for the repositories now owned by Helms-AI. The installed marketplace alias remains `ryanhelms`.
 
 - Documented [optimizer strategies](workflows/optimization-and-hygiene.md#how-optimization-decisions-work), conservative deduplication, recoverable section extraction and the higher [coverage floors](workflows/local-development.md#typed-regression-tests).
