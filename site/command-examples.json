@@ -1,0 +1,1213 @@
+{
+  "node scripts/rulebook.mjs init --embed-sync": "Initialize Rulebook in this repository and include a standalone script for synchronizing rules.",
+  "rules_init(embed_sync: true)": "Initialize Rulebook in this repository and include a standalone script for synchronizing rules.",
+  "init --embed-sync": "Initialize Rulebook in this repository and include a standalone script for synchronizing rules.",
+  "node .rules/sync.mjs --check\nnode scripts/rulebook.mjs audit --repo .": {
+    "harnessPrompt": "Check the generated rules for drift without changing files.\nAudit this repository's Rulebook configuration.",
+    "steps": [
+      {
+        "command": "node .rules/sync.mjs --check",
+        "harnessPrompt": "Check the generated rules for drift without changing files."
+      },
+      {
+        "command": "node scripts/rulebook.mjs audit --repo .",
+        "harnessPrompt": "Audit this repository’s Rulebook configuration."
+      }
+    ]
+  },
+  "claude plugin marketplace add ryanhelms/marketplace\nclaude plugin install rulebook@ryanhelms": "Add ryanhelms/marketplace to Claude Code.\nInstall Rulebook from that marketplace.",
+  "codex plugin marketplace add https://github.com/ryanhelms/marketplace\n# Then enable rulebook@ryanhelms via /plugins": "Add the ryanhelms marketplace on GitHub to Codex.\nShow me how to enable rulebook@ryanhelms in the plugin picker.",
+  "node scripts/rulebook.mjs migrate --repo .\nnode scripts/rulebook.mjs migrate --repo . --apply": {
+    "harnessPrompt": "Preview migrating this repository's existing rules to Rulebook.\nApply the migration once I approve it.",
+    "steps": [
+      {
+        "command": "node scripts/rulebook.mjs migrate --repo .",
+        "harnessPrompt": "Preview migrating this repository’s existing rules to Rulebook."
+      },
+      {
+        "command": "node scripts/rulebook.mjs migrate --repo . --apply",
+        "harnessPrompt": "Apply this repository’s reviewed Rulebook migration and generate the harness files."
+      }
+    ]
+  },
+  "node scripts/rulebook.mjs init --global": "Initialize Rulebook for my user account across projects.",
+  "node scripts/rulebook.mjs upsert api-routes \\\n  --mode glob \\\n  --description \"REST API validation and error handling rules\" \\\n  --path \"src/api/**/*.{ts,tsx}\" \\\n  --body \"# API Routes\\n\\nValidate all request DTOs before touching persistence.\"": "Create or update the api-routes rule for TypeScript and TSX under src/api. Describe it as REST API validation and error handling. Require request data objects to be validated before accessing storage.",
+  "node scripts/rulebook.mjs hub subscribe \\\n  --hub plugin-site-rulebook-hub \\\n  --remote https://github.com/ryanhelms/plugin-site-rulebook-hub.git \\\n  --packs plugin-full": "Subscribe this repository to the plugin-full pack from the plugin-site-rulebook-hub repository on GitHub under ryanhelms.",
+  "node scripts/rulebook.mjs hub sync --fetch": "Fetch the latest rules from the subscribed hubs and synchronize this repository.",
+  "node scripts/rulebook.mjs init --global\nnode scripts/rulebook.mjs upsert personal-style --global --mode always --body \"# Personal Defaults\\n\\nPrefer concise diffs.\"\nnode scripts/rulebook.mjs hub subscribe --global --hub personal --packs base\nnode scripts/rulebook.mjs sync --global --check\nnode scripts/rulebook.mjs audit --global": {
+    "harnessPrompt": "Initialize Rulebook globally.\nAdd an always-active personal-style rule that asks for concise diffs.\nSubscribe globally to the base pack in my personal hub.\nCheck whether my global rules are in sync.\nAudit the global rules.",
+    "steps": [
+      {
+        "command": "node scripts/rulebook.mjs init --global",
+        "harnessPrompt": "Initialize Rulebook globally."
+      },
+      {
+        "command": "node scripts/rulebook.mjs upsert personal-style --global --mode always --body \"# Personal Defaults\\n\\nPrefer concise diffs.\"",
+        "harnessPrompt": "Add an always-active global rule named personal-style asking for concise diffs."
+      },
+      {
+        "command": "node scripts/rulebook.mjs hub subscribe --global --hub personal --packs base",
+        "harnessPrompt": "Subscribe globally to the base pack in my personal Rulebook hub."
+      },
+      {
+        "command": "node scripts/rulebook.mjs sync --global --check",
+        "harnessPrompt": "Check whether my global rules are in sync."
+      },
+      {
+        "command": "node scripts/rulebook.mjs audit --global",
+        "harnessPrompt": "Audit my global Rulebook rules."
+      }
+    ]
+  },
+  "# Preview project or global v3 config migration (read-only)\nnode scripts/rulebook.mjs config migrate --repo .\nnode scripts/rulebook.mjs config migrate --global\n\n# Apply migration (converts singular hub -> hubs[], hubLocalPath -> hubLocalPaths, hub-lock.json v1 -> v2)\nnode scripts/rulebook.mjs config migrate --repo . --apply\nnode scripts/rulebook.mjs config migrate --global --apply": {
+    "harnessPrompt": "Preview upgrading this project's configuration to version 3.\nPreview the global upgrade separately.\nApply the reviewed project migration.\nApply the reviewed global migration.",
+    "steps": [
+      {
+        "command": "node scripts/rulebook.mjs config migrate --repo .",
+        "harnessPrompt": "Preview upgrading this project’s Rulebook configuration to version 3."
+      },
+      {
+        "command": "node scripts/rulebook.mjs config migrate --global",
+        "harnessPrompt": "Preview upgrading my global Rulebook configuration to version 3."
+      },
+      {
+        "command": "node scripts/rulebook.mjs config migrate --repo . --apply",
+        "harnessPrompt": "Apply the reviewed version 3 Rulebook configuration migration for this project."
+      },
+      {
+        "command": "node scripts/rulebook.mjs config migrate --global --apply",
+        "harnessPrompt": "Apply the reviewed version 3 migration to my global Rulebook configuration."
+      }
+    ]
+  },
+  "# Dry-run preview (read-only)\nnode scripts/rulebook.mjs migrate --repo .\n\n# Execute migration, compile projections, and optionally remove legacy files\nnode scripts/rulebook.mjs migrate --repo . --apply\nnode scripts/rulebook.mjs migrate --repo . --apply --remove-legacy": {
+    "harnessPrompt": "Preview the rule migration for this checkout.\nApply it and generate the harness files.\nOnly if I approve removing the originals, migrate with legacy cleanup enabled.",
+    "steps": [
+      {
+        "command": "node scripts/rulebook.mjs migrate --repo .",
+        "harnessPrompt": "Preview migrating this repository’s existing rules to Rulebook."
+      },
+      {
+        "command": "node scripts/rulebook.mjs migrate --repo . --apply",
+        "harnessPrompt": "Apply this repository’s reviewed Rulebook migration and generate the harness files."
+      },
+      {
+        "command": "node scripts/rulebook.mjs migrate --repo . --apply --remove-legacy",
+        "harnessPrompt": "After I approve removing the originals, migrate this checkout’s rules to Rulebook and clean up the legacy files."
+      }
+    ]
+  },
+  "# Configure hub-to-hub inheritance and mandatory packs\nnode scripts/rulebook.mjs hub extend \\\n  --hub plugin-site-rulebook-hub \\\n  --parent org-base-hub \\\n  --remote https://github.com/ryanhelms/org-base-hub.git \\\n  --packs base \\\n  --required-packs plugin-core\n\n# Subscribe a repository to multiple hubs in order\nnode scripts/rulebook.mjs hub subscribe --hub org-base-hub --packs base\nnode scripts/rulebook.mjs hub subscribe --hub plugin-site-rulebook-hub --packs plugin-full --after org-base-hub": {
+    "harnessPrompt": "Have plugin-site-rulebook-hub inherit the base pack from ryanhelms/org-base-hub and require plugin-core.\nSubscribe the project to the base pack from org-base-hub.\nSubscribe it to plugin-full from plugin-site-rulebook-hub after org-base-hub.",
+    "steps": [
+      {
+        "command": "node scripts/rulebook.mjs hub extend \\\n  --hub plugin-site-rulebook-hub \\\n  --parent org-base-hub \\\n  --remote https://github.com/ryanhelms/org-base-hub.git \\\n  --packs base \\\n  --required-packs plugin-core",
+        "harnessPrompt": "Have plugin-site-rulebook-hub inherit the base pack from ryanhelms/org-base-hub and require plugin-core."
+      },
+      {
+        "command": "node scripts/rulebook.mjs hub subscribe --hub org-base-hub --packs base",
+        "harnessPrompt": "Subscribe this project to the base pack from org-base-hub."
+      },
+      {
+        "command": "node scripts/rulebook.mjs hub subscribe --hub plugin-site-rulebook-hub --packs plugin-full --after org-base-hub",
+        "harnessPrompt": "Subscribe this project to plugin-full from plugin-site-rulebook-hub after org-base-hub."
+      }
+    ]
+  },
+  "# Stream a private personal GitHub hub on a new machine with zero git clone\nnode scripts/rulebook.mjs bootstrap --global --personal-remote github:ryanhelms/personal-rulebook-hub\n\n# Export local ~/.config/rulebook/{rules,policies} directly to GitHub or a secret Gist without creating a local clone\nnode scripts/rulebook.mjs hub export-personal --remote github:ryanhelms/personal-rulebook-hub --name ryanhelms-personal\n\n# Browse or subscribe to SSH, Google Drive, Cloudflare R2, or GitLab hubs in memory\nnode scripts/rulebook.mjs hub browse --remote ssh://ryan@homelab/srv/rulebook-hub\nnode scripts/rulebook.mjs hub subscribe --remote gdrive://folder/1AbCdEfGhIjKlMn --packs base\nnode scripts/rulebook.mjs hub subscribe --remote r2://helms-rules/org-hub.tar.gz --packs engineering-standards": {
+    "harnessPrompt": "Bootstrap my global rules from the private ryanhelms/personal-rulebook-hub on GitHub.\nAfter I approve the contents, export my global rules and policies there as ryanhelms-personal.\nBrowse the hub at /srv/rulebook-hub on homelab over SSH as ryan.\nSubscribe to the base pack from Google Drive folder 1AbCdEfGhIjKlMn.\nSubscribe to engineering-standards from the org-hub.tar.gz archive in the helms-rules R2 bucket.",
+    "steps": [
+      {
+        "command": "node scripts/rulebook.mjs bootstrap --global --personal-remote github:ryanhelms/personal-rulebook-hub",
+        "harnessPrompt": "Bootstrap my global rules from the private ryanhelms/personal-rulebook-hub on GitHub."
+      },
+      {
+        "command": "node scripts/rulebook.mjs hub export-personal --remote github:ryanhelms/personal-rulebook-hub --name ryanhelms-personal",
+        "harnessPrompt": "After I approve the contents, export my global rules and policies to ryanhelms/personal-rulebook-hub on GitHub under the name ryanhelms-personal."
+      },
+      {
+        "command": "node scripts/rulebook.mjs hub browse --remote ssh://ryan@homelab/srv/rulebook-hub",
+        "harnessPrompt": "Browse the Rulebook hub at /srv/rulebook-hub on homelab over SSH as ryan."
+      },
+      {
+        "command": "node scripts/rulebook.mjs hub subscribe --remote gdrive://folder/1AbCdEfGhIjKlMn --packs base",
+        "harnessPrompt": "Subscribe to the base pack from Google Drive folder 1AbCdEfGhIjKlMn."
+      },
+      {
+        "command": "node scripts/rulebook.mjs hub subscribe --remote r2://helms-rules/org-hub.tar.gz --packs engineering-standards",
+        "harnessPrompt": "Subscribe to engineering-standards from the org-hub.tar.gz archive in the helms-rules R2 bucket."
+      }
+    ]
+  },
+  "# Promote a local project rule into the hub, add to a pack, and link locally\nnode scripts/rulebook.mjs hub store \\\n  --hub plugin-site-rulebook-hub \\\n  --from-repo-rule stacks/react-vite-plugin-site.md \\\n  --pack plugin-site \\\n  --link-local": "Promote stacks/react-vite-plugin-site.md from this project into the plugin-site pack in plugin-site-rulebook-hub and link the local rule to it.",
+  "node scripts/rulebook.mjs explain --repo .\nnode scripts/rulebook.mjs explain --repo . --rule core": {
+    "harnessPrompt": "Explain which rules apply in this checkout and where they come from.\nThen trace the core rule specifically.",
+    "steps": [
+      {
+        "command": "node scripts/rulebook.mjs explain --repo .",
+        "harnessPrompt": "Explain which Rulebook rules apply in this checkout and where they come from."
+      },
+      {
+        "command": "node scripts/rulebook.mjs explain --repo . --rule core",
+        "harnessPrompt": "Trace the core Rulebook rule in this checkout and explain why it applies."
+      }
+    ]
+  },
+  "# Machine A: export global personal rules/policies & push to your private GitHub repo\nnode scripts/rulebook.mjs hub export-personal ~/GitHub/<user>/personal-rulebook --name personal --remote git@github.com:<user>/personal-rulebook.git\nnode scripts/rulebook.mjs hub push --hub personal\n\n# Machine B: 1-command onboarding on a fresh laptop or cloud devbox\nnode scripts/rulebook.mjs bootstrap --global --personal-remote git@github.com:<user>/personal-rulebook.git": {
+    "harnessPrompt": "Export my global rules and policies to a hub named personal in my GitHub checkout and configure its private SSH remote.\nAfter I approve the content, push that personal hub.\nOn the new machine, bootstrap my global Rulebook settings from the same remote.",
+    "steps": [
+      {
+        "command": "node scripts/rulebook.mjs hub export-personal ~/GitHub/<user>/personal-rulebook --name personal --remote git@github.com:<user>/personal-rulebook.git",
+        "harnessPrompt": "Export my global rules and policies to a hub named personal under ~/GitHub/<user>/personal-rulebook and configure the matching private GitHub SSH remote."
+      },
+      {
+        "command": "node scripts/rulebook.mjs hub push --hub personal",
+        "harnessPrompt": "After I approve the content, push my personal Rulebook hub to its configured remote."
+      },
+      {
+        "command": "node scripts/rulebook.mjs bootstrap --global --personal-remote git@github.com:<user>/personal-rulebook.git",
+        "harnessPrompt": "On the new machine, bootstrap my global Rulebook settings from my private personal-rulebook repository on GitHub over SSH."
+      }
+    ]
+  },
+  "npm run dev:check\n# JSON output or skip unit tests during quick iteration:\nnode tools/dev.mjs check --json --skip-test": {
+    "harnessPrompt": "Run the local Rulebook development checks.\nFor a quicker report, repeat them without unit tests and return JSON.",
+    "steps": [
+      {
+        "command": "npm run dev:check",
+        "harnessPrompt": "Run the local Rulebook development checks."
+      },
+      {
+        "command": "node tools/dev.mjs check --json --skip-test",
+        "harnessPrompt": "Run the local Rulebook development checks without unit tests and return JSON."
+      }
+    ]
+  },
+  "npm run dev:claude -- --cwd /path/to/test-repo\n# Or directly:\nclaude --plugin-dir /path/to/rulebook": {
+    "harnessPrompt": "Launch Claude Code with this Rulebook checkout in my chosen test repository.\nAlternatively, load the local plugin directly from its directory.",
+    "steps": [
+      {
+        "command": "npm run dev:claude -- --cwd /path/to/test-repo",
+        "harnessPrompt": "Launch Claude Code with this Rulebook checkout in my chosen test repository."
+      },
+      {
+        "command": "claude --plugin-dir /path/to/rulebook",
+        "harnessPrompt": "Launch Claude Code with the local Rulebook plugin loaded directly from its directory."
+      }
+    ]
+  },
+  "npm run dev:antigravity -- on\nnpm run dev:antigravity -- status\nnpm run dev:antigravity -- off": {
+    "harnessPrompt": "Link this Rulebook checkout to Antigravity for development.\nInspect the link status.\nRemove the development link when I finish testing.",
+    "steps": [
+      {
+        "command": "npm run dev:antigravity -- on",
+        "harnessPrompt": "Link this Rulebook checkout to Antigravity for development."
+      },
+      {
+        "command": "npm run dev:antigravity -- status",
+        "harnessPrompt": "Check the status of the Antigravity development link for this Rulebook checkout."
+      },
+      {
+        "command": "npm run dev:antigravity -- off",
+        "harnessPrompt": "Remove the Rulebook development link from Antigravity after testing."
+      }
+    ]
+  },
+  "npm run dev:codex -- --cwd /path/to/test-repo\n\n# Stage a clean vendor.json bundle (no .git/) into a local dev marketplace for full skill testing:\nnpm run dev:codex -- --sync-plugin --cwd /path/to/test-repo\nnpm run dev:codex -- --clean-plugin": {
+    "harnessPrompt": "Launch Codex in my test repository with this Rulebook checkout.\nFor full skill testing, stage a clean plugin bundle in the local marketplace and launch Codex again.\nClean up the staged plugin when testing is done.",
+    "steps": [
+      {
+        "command": "npm run dev:codex -- --cwd /path/to/test-repo",
+        "harnessPrompt": "Launch Codex in my test repository with this Rulebook checkout."
+      },
+      {
+        "command": "npm run dev:codex -- --sync-plugin --cwd /path/to/test-repo",
+        "harnessPrompt": "Stage a clean Rulebook plugin bundle in the local marketplace and launch Codex in my test repository for full skill testing."
+      },
+      {
+        "command": "npm run dev:codex -- --clean-plugin",
+        "harnessPrompt": "Clean up the Rulebook plugin staged for local Codex testing."
+      }
+    ]
+  },
+  "npm --prefix site run sync:deps -- --dry-run": "Preview dependency updates for the site without modifying files.",
+  "cd site && npm run hooks:install": "Work in the site directory.\nInstall the project's Git hooks.",
+  "# Default: inspect current workspace/hub + global scope + machine-tracked hubs\nnode scripts/rulebook.mjs optimize\n\n# Target 1-to-many repositories by path OR logical name from registry.json\nnode scripts/rulebook.mjs optimize --repo rulebook --repo plugin-site-rulebook-hub\n\n# Recursively discover all Rulebook projects & hubs under 1-to-many directories\nnode scripts/rulebook.mjs optimize --directory ~/GitHub/my-org --directory ~/work\n\n# Focused domain analyzers\nnode scripts/rulebook.mjs optimize rules\nnode scripts/rulebook.mjs optimize storage --keep-backups 5 --max-age-days 30\nnode scripts/rulebook.mjs optimize hubs\nnode scripts/rulebook.mjs optimize policies\n\n# Apply all low-risk Quick Wins (automatically backed up first via createBackupSnapshot)\nnode scripts/rulebook.mjs optimize apply --safe-only": {
+    "harnessPrompt": "Analyze the current workspace, my global rules and tracked hubs.\nFocus the analysis on rulebook and plugin-site-rulebook-hub.\nDiscover and review projects under ~/GitHub/my-org and ~/work.\nCheck for redundant rules.\nCheck storage using a five-backup, 30-day retention policy.\nInspect hub subscriptions and inheritance.\nFind conflicting policies.\nAfter I review the findings, back up affected files and apply only the low-risk fixes.",
+    "steps": [
+      {
+        "command": "node scripts/rulebook.mjs optimize",
+        "harnessPrompt": "Analyze the current workspace, my global rules and tracked hubs."
+      },
+      {
+        "command": "node scripts/rulebook.mjs optimize --repo rulebook --repo plugin-site-rulebook-hub",
+        "harnessPrompt": "Review Rulebook optimization opportunities in rulebook and plugin-site-rulebook-hub."
+      },
+      {
+        "command": "node scripts/rulebook.mjs optimize --directory ~/GitHub/my-org --directory ~/work",
+        "harnessPrompt": "Discover and review Rulebook projects and hubs under ~/GitHub/my-org and ~/work."
+      },
+      {
+        "command": "node scripts/rulebook.mjs optimize rules",
+        "harnessPrompt": "Check my Rulebook rules for redundancy and scope problems."
+      },
+      {
+        "command": "node scripts/rulebook.mjs optimize storage --keep-backups 5 --max-age-days 30",
+        "harnessPrompt": "Check Rulebook storage using a five-backup, 30-day retention policy."
+      },
+      {
+        "command": "node scripts/rulebook.mjs optimize hubs",
+        "harnessPrompt": "Inspect Rulebook hub subscriptions and inheritance for optimization opportunities."
+      },
+      {
+        "command": "node scripts/rulebook.mjs optimize policies",
+        "harnessPrompt": "Find conflicting or duplicate Rulebook policies."
+      },
+      {
+        "command": "node scripts/rulebook.mjs optimize apply --safe-only",
+        "harnessPrompt": "After I review the findings, back up affected files and apply only the low-risk Rulebook fixes."
+      }
+    ]
+  },
+  "node .rules/sync.mjs --check": "Check that generated harness rules match the canonical rules without rewriting them.",
+  ".rules/sync.mjs --check": "Check that generated harness rules match the canonical rules without rewriting them.",
+  "sync.mjs --check": "Check that generated harness rules match the canonical rules without rewriting them.",
+  "codex execpolicy check --pretty --rules ~/.codex/rules/default.rules -- gh pr view 7888": "Show how my default Codex execution policy would treat viewing GitHub pull request 7888. Format the decision for reading without running the GitHub command.",
+  "/add-dir": "Add the directory I select to this Claude Code session.",
+  "/compact": "Summarize the current conversation to free up context.",
+  "/context all": "Show every memory and rule file loaded in this Claude Code session.",
+  "/doctor": "Check the project instructions for excessive length and suggest rules or skills to split out.",
+  "/doctor prompt-audit [path]": "Audit the instructions, rules, skills and agent prompts at my chosen path for contradictions and stale references.",
+  "/hooks": "Show the configured hooks and let me review which ones I trust.",
+  "/mcp": "Show configured MCP servers and their connection status.",
+  "/plugin": "Open Claude Code's plugin manager so I can inspect installed plugins and errors.",
+  "/plugin:skill": "Invoke the skill I specify from its named Claude Code plugin.",
+  "/plugins": "Open the plugin picker so I can find and enable Rulebook.",
+  "/rb-dashboard": "Open the Rulebook dashboard and show my hub connections.",
+  "/rb-optimize [--apply]": "Analyze the Rulebook setup and show recommended changes before applying anything.",
+  "/rb-sync": "Regenerate harness instructions from my canonical Rulebook rules.",
+  "/reload-plugins": "Reload the installed plugins in this session to pick up local changes.",
+  "/rulebook": "Open Rulebook's interactive view of the network, hubs, rules and scopes.",
+  "/skills": "Show the skills available in this session.",
+  "/skills reload": "Reload the available skills after my local edits.",
+  "/status": "Show my Claude Code session status, including warnings about long startup instructions.",
+  "docs_list": {
+    "harnessPrompt": "List the Codex reference guides bundled with Rulebook and show their topics and resource URIs.",
+    "command": "node scripts/rulebook.mjs docs list --provider codex",
+    "mcp": "{\"name\":\"docs_list\",\"arguments\":{\"provider\":\"codex\"}}"
+  },
+  "docs list [--provider <p>]": {
+    "harnessPrompt": "List the Codex reference guides bundled with Rulebook and show their topics and resource URIs.",
+    "command": "node scripts/rulebook.mjs docs list --provider codex",
+    "mcp": "{\"name\":\"docs_list\",\"arguments\":{\"provider\":\"codex\"}}"
+  },
+  "docs_matrix": {
+    "harnessPrompt": "Use the Rulebook reference matrix to compare how Claude Code, Codex and Antigravity apply rules to files that match a glob.",
+    "command": "node scripts/rulebook.mjs docs matrix glob",
+    "mcp": "{\"name\":\"docs_matrix\",\"arguments\":{\"topic\":\"glob\"}}"
+  },
+  "docs_matrix(topic: \"execpolicy\")": "Compare how the supported harnesses handle command execution policies.",
+  "docs matrix [<topic>]": {
+    "harnessPrompt": "Use the Rulebook reference matrix to compare how Claude Code, Codex and Antigravity apply rules to files that match a glob.",
+    "command": "node scripts/rulebook.mjs docs matrix glob",
+    "mcp": "{\"name\":\"docs_matrix\",\"arguments\":{\"topic\":\"glob\"}}"
+  },
+  "docs_read": {
+    "harnessPrompt": "Open Rulebook’s bundled Codex guide to AGENTS.md and show the official source links.",
+    "command": "node scripts/rulebook.mjs docs read --provider codex --topic agents-md",
+    "mcp": "{\"name\":\"docs_read\",\"arguments\":{\"provider\":\"codex\",\"topic\":\"agents-md\"}}"
+  },
+  "docs_read(uri: finding.docUri)": "Read the full provider reference linked by this audit finding and show me the source links.",
+  "docs read [--uri <u> | --provider <p> --topic <t>]": {
+    "harnessPrompt": "Open Rulebook’s bundled Codex guide to AGENTS.md and show the official source links.",
+    "command": "node scripts/rulebook.mjs docs read --provider codex --topic agents-md",
+    "mcp": "{\"name\":\"docs_read\",\"arguments\":{\"provider\":\"codex\",\"topic\":\"agents-md\"}}"
+  },
+  "docs_search": {
+    "harnessPrompt": "Find up to three bundled Codex references about instruction files. Show the most relevant matches first.",
+    "command": "node scripts/rulebook.mjs docs search 'instruction files' --provider codex --limit 3",
+    "mcp": "{\"name\":\"docs_search\",\"arguments\":{\"query\":\"instruction files\",\"provider\":\"codex\",\"limit\":3}}"
+  },
+  "docs search <query> [--provider <p>] [--limit <n>]": {
+    "harnessPrompt": "Find up to three bundled Codex references about instruction files. Show the most relevant matches first.",
+    "command": "node scripts/rulebook.mjs docs search 'instruction files' --provider codex --limit 3",
+    "mcp": "{\"name\":\"docs_search\",\"arguments\":{\"query\":\"instruction files\",\"provider\":\"codex\",\"limit\":3}}"
+  },
+  "rules_bootstrap": {
+    "harnessPrompt": "Preview Rulebook setup for this repository. Show which harnesses and existing instructions it would adopt without applying the changes.",
+    "command": "node scripts/rulebook.mjs bootstrap --repo . --dry-run",
+    "mcp": "{\"name\":\"rules_bootstrap\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"dry_run\":true}}"
+  },
+  "rules_bootstrap(scope)": "Bootstrap Rulebook in this repository using the detected harnesses.",
+  "bootstrap [--global | --repo <dir>] [--personal-remote <url>] [--personal-hub <name>] [--personal-packs <a,b>] [--auto] [--dry-run]": {
+    "harnessPrompt": "Preview Rulebook setup for this repository. Show which harnesses and existing instructions it would adopt without applying the changes.",
+    "command": "node scripts/rulebook.mjs bootstrap --repo . --dry-run",
+    "mcp": "{\"name\":\"rules_bootstrap\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"dry_run\":true}}"
+  },
+  "rulebook bootstrap --global": "Bootstrap my global Rulebook configuration across installed harnesses.",
+  "rules_bootstrap(scope: \"global\")": "Bootstrap my global Rulebook configuration across installed harnesses.",
+  "bootstrap --personal-remote": "Set up global rules from my private personal-rulebook-hub repository on GitHub.",
+  "rules_bootstrap(scope: \"global\", personal_remote: \"github:<user>/personal-rulebook-hub\")": "Set up global rules from my private personal-rulebook-hub repository on GitHub.",
+  "rules_adopt": {
+    "harnessPrompt": "Preview how Rulebook would consolidate this repository’s unmanaged harness instructions and policies. Leave the original files in place.",
+    "command": "node scripts/rulebook.mjs adopt --repo .",
+    "mcp": "{\"name\":\"rules_adopt\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"dry_run\":true}}"
+  },
+  "adopt [--global | --repo <dir>] [--apply]": {
+    "harnessPrompt": "Preview how Rulebook would consolidate this repository’s unmanaged harness instructions and policies. Leave the original files in place.",
+    "command": "node scripts/rulebook.mjs adopt --repo .",
+    "mcp": "{\"name\":\"rules_adopt\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"dry_run\":true}}"
+  },
+  "rules_adopt(dry_run: true)": "Preview how Rulebook would consolidate existing harness instructions, showing duplicates and any conflicts.",
+  "rules_adopt(scope, dry_run: true)": "Preview how Rulebook would consolidate existing harness instructions, showing duplicates and any conflicts.",
+  "rulebook adopt --global": "Preview adopting my existing global harness instructions into Rulebook.",
+  "rules_adopt(dry_run: false)": "Back up my existing instructions and apply the approved Rulebook adoption.",
+  "rules_absorb": {
+    "harnessPrompt": "Preview how Rulebook would reconcile direct edits to this repository’s harness files with its canonical rules and policies. Report conflicts without applying edits.",
+    "command": "node scripts/rulebook.mjs absorb --repo . --dry-run",
+    "mcp": "{\"name\":\"rules_absorb\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"dry_run\":true}}"
+  },
+  "absorb [--global | --repo <dir>] [--from-spi-event] [--dry-run]": {
+    "harnessPrompt": "Preview how Rulebook would reconcile direct edits to this repository’s harness files with its canonical rules and policies. Report conflicts without applying edits.",
+    "command": "node scripts/rulebook.mjs absorb --repo . --dry-run",
+    "mcp": "{\"name\":\"rules_absorb\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"dry_run\":true}}"
+  },
+  "rules_restore": {
+    "harnessPrompt": "List the available Rulebook backup snapshots for this repository with their IDs and dates. Leave the files untouched.",
+    "command": "node scripts/rulebook.mjs restore --repo .",
+    "mcp": "{\"name\":\"rules_restore\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "restore [<backup-id>] [--global | --repo <dir>]": {
+    "harnessPrompt": "List the available Rulebook backup snapshots for this repository with their IDs and dates. Leave the files untouched.",
+    "command": "node scripts/rulebook.mjs restore --repo .",
+    "mcp": "{\"name\":\"rules_restore\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "rulebook restore <backup-id> --global": "Restore the global Rulebook snapshot with the backup ID I confirm.",
+  "policy_manage": {
+    "harnessPrompt": "List the canonical Rulebook policies for this project and show the decisions each one enforces.",
+    "command": "node scripts/rulebook.mjs policy list --repo .",
+    "mcp": "{\"name\":\"policy_manage\",\"arguments\":{\"action\":\"list\",\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "policy <list|upsert|remove|import|check> [--global | --repo <dir>]": {
+    "harnessPrompt": "List the canonical Rulebook policies for this project and show the decisions each one enforces.",
+    "command": "node scripts/rulebook.mjs policy list --repo .",
+    "mcp": "{\"name\":\"policy_manage\",\"arguments\":{\"action\":\"list\",\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "policy_manage(action: \"upsert\")": "Add or update the execution policy I provide and show which commands it affects.",
+  "policy_manage(action: \"upsert\", ...)": "Add or update the execution policy I provide and show which commands it affects.",
+  "rules_status": {
+    "harnessPrompt": "Show the current Rulebook version, initialization and sync status for this repository and my global configuration, including registered hubs.",
+    "command": "node scripts/rulebook.mjs status --repo .",
+    "mcp": "{\"name\":\"rules_status\",\"arguments\":{\"repo_path\":\".\"}}"
+  },
+  "status [--repo <dir>]": {
+    "harnessPrompt": "Show the current Rulebook version, initialization and sync status for this repository and my global configuration, including registered hubs.",
+    "command": "node scripts/rulebook.mjs status --repo .",
+    "mcp": "{\"name\":\"rules_status\",\"arguments\":{\"repo_path\":\".\"}}"
+  },
+  "node scripts/rulebook.mjs status": "Show the installed Rulebook version, project and global setup, connected hubs and synchronization status.",
+  "rules_init": {
+    "harnessPrompt": "Preview initializing Rulebook for Claude Code and Codex in this project with a standalone sync script. Show the proposed files before writing anything.",
+    "command": "node scripts/rulebook.mjs init --repo . --harnesses claude,codex --embed-sync --dry-run",
+    "mcp": "{\"name\":\"rules_init\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"harnesses\":[\"claude\",\"codex\"],\"embed_sync\":true,\"dry_run\":true}}"
+  },
+  "init [--global | --repo <dir>] [--harnesses ...] [--agents-md-mode generated|managed-section] [--embed-sync] [--dry-run] [--force]": {
+    "harnessPrompt": "Preview initializing Rulebook for Claude Code and Codex in this project with a standalone sync script. Show the proposed files before writing anything.",
+    "command": "node scripts/rulebook.mjs init --repo . --harnesses claude,codex --embed-sync --dry-run",
+    "mcp": "{\"name\":\"rules_init\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"harnesses\":[\"claude\",\"codex\"],\"embed_sync\":true,\"dry_run\":true}}"
+  },
+  "rules_init(scope: \"global\", harnesses, agents_md_mode: \"managed-section\")": "Initialize global Rulebook settings for my chosen harnesses and manage only a section of AGENTS.md.",
+  "rules_init(scope: \"project\", harnesses, agents_md_mode, embed_sync)": "Initialize this project for my selected harnesses and AGENTS.md mode, including the embedded sync script.",
+  "rules_list": {
+    "harnessPrompt": "List the local and inherited rules for this project, including their modes, scopes and projected harness files.",
+    "command": "node scripts/rulebook.mjs list --repo .",
+    "mcp": "{\"name\":\"rules_list\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "rules_list(scope)": "List the local and inherited rules that apply in my selected scope.",
+  "list [--global | --repo <dir>]": {
+    "harnessPrompt": "List the local and inherited rules for this project, including their modes, scopes and projected harness files.",
+    "command": "node scripts/rulebook.mjs list --repo .",
+    "mcp": "{\"name\":\"rules_list\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "rules_read": {
+    "harnessPrompt": "Read the canonical rule hub/plugin-rulebook-hub/global/core.md from this repository and show its compiled harness previews.",
+    "command": "node scripts/rulebook.mjs read hub/plugin-rulebook-hub/global/core.md --repo .",
+    "mcp": "{\"name\":\"rules_read\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"name\":\"hub/plugin-rulebook-hub/global/core.md\"}}"
+  },
+  "rules_read(scope, name)": "Show the complete canonical rule named core for this project.",
+  "read <name> [--global | --repo <dir>]": {
+    "harnessPrompt": "Read the canonical rule hub/plugin-rulebook-hub/global/core.md from this repository and show its compiled harness previews.",
+    "command": "node scripts/rulebook.mjs read hub/plugin-rulebook-hub/global/core.md --repo .",
+    "mcp": "{\"name\":\"rules_read\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"name\":\"hub/plugin-rulebook-hub/global/core.md\"}}"
+  },
+  "rules_upsert": {
+    "harnessPrompt": "After I confirm, create or update the always-on project rule review-tests with the text “Run the unit tests before requesting review.” Leave the generated harness files unchanged.",
+    "command": "node scripts/rulebook.mjs upsert review-tests --mode always --body 'Run the unit tests before requesting review.' --no-sync --repo .",
+    "mcp": "{\"name\":\"rules_upsert\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"name\":\"review-tests\",\"mode\":\"always\",\"body\":\"Run the unit tests before requesting review.\",\"sync\":false}}"
+  },
+  "rules_upsert(scope, name, mode, description, paths, overrides, harnesses, priority, body)": "Add or update the api-routes rule so all TypeScript files under src/api require input validation before saving data.",
+  "upsert <name> --mode <mode> [--description ...] [--path <glob>...] [--overrides <hub/rel>] [--locked] [--harness <h>...] [--priority <n>] [--id <slug>] [--body <text> | --body-stdin] [--no-sync] [--force]": {
+    "harnessPrompt": "After I confirm, create or update the always-on project rule review-tests with the text “Run the unit tests before requesting review.” Leave the generated harness files unchanged.",
+    "command": "node scripts/rulebook.mjs upsert review-tests --mode always --body 'Run the unit tests before requesting review.' --no-sync --repo .",
+    "mcp": "{\"name\":\"rules_upsert\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"name\":\"review-tests\",\"mode\":\"always\",\"body\":\"Run the unit tests before requesting review.\",\"sync\":false}}"
+  },
+  "rules_remove": {
+    "harnessPrompt": "After I confirm, remove the review-tests rule from this project and update the generated harness files.",
+    "command": "node scripts/rulebook.mjs remove review-tests --repo .",
+    "mcp": "{\"name\":\"rules_remove\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"name\":\"review-tests\"}}"
+  },
+  "rules_remove(scope, name)": "Remove the rule I select from this scope and clean up its generated harness files.",
+  "remove <name> [--global | --repo <dir>] [--no-sync]": {
+    "harnessPrompt": "After I confirm, remove the review-tests rule from this project and update the generated harness files.",
+    "command": "node scripts/rulebook.mjs remove review-tests --repo .",
+    "mcp": "{\"name\":\"rules_remove\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"name\":\"review-tests\"}}"
+  },
+  "rules_sync": {
+    "harnessPrompt": "After I approve, regenerate this project’s harness files from its canonical Rulebook rules. Report any conflicts without forcing overwrites.",
+    "command": "node scripts/rulebook.mjs sync --repo .",
+    "mcp": "{\"name\":\"rules_sync\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "rules_sync(scope, check: false)": "Regenerate this project's harness instructions from the canonical rules.",
+  "sync [--global | --repo <dir>] [--check] [--force]": {
+    "harnessPrompt": "After I approve, regenerate this project’s harness files from its canonical Rulebook rules. Report any conflicts without forcing overwrites.",
+    "command": "node scripts/rulebook.mjs sync --repo .",
+    "mcp": "{\"name\":\"rules_sync\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "node .rules/sync.mjs [--check] [--force]": "Regenerate this project's harness instructions from the canonical rules.",
+  "rules_sync(scope, check: true)": "Check for drift between canonical rules and generated harness instructions without changing files.",
+  "check": {
+    "harnessPrompt": "Check the current project’s generated harness instructions for Rulebook drift without changing files.",
+    "command": "node scripts/rulebook.mjs check",
+    "mcp": "{\"name\":\"rules_sync\",\"arguments\":{\"check\":true}}",
+    "inline": true
+  },
+  "rules_audit": {
+    "harnessPrompt": "Audit this project’s Rulebook rules, generated harness files and hub subscriptions. Flag budget overages, invalid globs and drift.",
+    "command": "node scripts/rulebook.mjs audit --repo .",
+    "mcp": "{\"name\":\"rules_audit\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "rules_audit(scope)": "Audit this project's rules across harnesses and flag budget, formatting and compatibility issues.",
+  "rules_audit(scope: \"project\")": "Audit this project's rules across harnesses and flag budget, formatting and compatibility issues.",
+  "audit [--global | --repo <dir>]": {
+    "harnessPrompt": "Audit this project’s Rulebook rules, generated harness files and hub subscriptions. Flag budget overages, invalid globs and drift.",
+    "command": "node scripts/rulebook.mjs audit --repo .",
+    "mcp": "{\"name\":\"rules_audit\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "node scripts/rulebook.mjs audit": "Audit this project's rules across harnesses and flag budget, formatting and compatibility issues.",
+  "rules_explain": {
+    "harnessPrompt": "Explain how hub/plugin-rulebook-hub/global/core.md reaches this project, which hub provides it and whether local overrides affect it.",
+    "command": "node scripts/rulebook.mjs explain --rule hub/plugin-rulebook-hub/global/core.md --repo .",
+    "mcp": "{\"name\":\"rules_explain\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"rule\":\"hub/plugin-rulebook-hub/global/core.md\"}}"
+  },
+  "rules_explain(scope)": "Explain the effective rules in this project, showing their origins, inheritance and overrides.",
+  "rules_explain(scope, rule?)": "Explain the effective rules in this project, showing their origins, inheritance and overrides.",
+  "rules_explain(scope: \"project\")": "Explain the effective rules in this project, showing their origins, inheritance and overrides.",
+  "explain [--global | --repo <dir>] [--rule <filter>]": {
+    "harnessPrompt": "Explain how hub/plugin-rulebook-hub/global/core.md reaches this project, which hub provides it and whether local overrides affect it.",
+    "command": "node scripts/rulebook.mjs explain --rule hub/plugin-rulebook-hub/global/core.md --repo .",
+    "mcp": "{\"name\":\"rules_explain\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"rule\":\"hub/plugin-rulebook-hub/global/core.md\"}}"
+  },
+  "node scripts/rulebook.mjs explain": "Explain the effective rules in this project, showing their origins, inheritance and overrides.",
+  "rules_migrate_config": {
+    "harnessPrompt": "Preview this project’s migration to Rulebook’s multi-hub configuration. Show the proposed configuration and lockfile changes without applying them.",
+    "command": "node scripts/rulebook.mjs config migrate --repo .",
+    "mcp": "{\"name\":\"rules_migrate_config\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"dry_run\":true}}"
+  },
+  "rules_migrate_config(scope, dry_run: true)": "Preview the configuration migration and show which hub settings would change.",
+  "config migrate": {
+    "harnessPrompt": "Preview this project’s migration to Rulebook’s multi-hub configuration. Show the proposed configuration and lockfile changes without applying them.",
+    "command": "node scripts/rulebook.mjs config migrate --repo .",
+    "mcp": "{\"name\":\"rules_migrate_config\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"dry_run\":true}}"
+  },
+  "config migrate [--global | --repo <dir>] [--apply]": {
+    "harnessPrompt": "Preview this project’s migration to Rulebook’s multi-hub configuration. Show the proposed configuration and lockfile changes without applying them.",
+    "command": "node scripts/rulebook.mjs config migrate --repo .",
+    "mcp": "{\"name\":\"rules_migrate_config\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"dry_run\":true}}"
+  },
+  "node scripts/rulebook.mjs config migrate --apply": "Apply the reviewed upgrade to Rulebook's configuration format.",
+  "rules_migrate": {
+    "harnessPrompt": "Preview importing this project’s legacy harness instructions into Rulebook. List the proposed canonical rules without changing any files.",
+    "command": "node scripts/rulebook.mjs migrate --repo .",
+    "mcp": "{\"name\":\"rules_migrate\",\"arguments\":{\"repo_path\":\".\",\"dry_run\":true}}"
+  },
+  "rules_migrate(dry_run: true)": "Preview importing this repository's legacy instructions into Rulebook without changing files.",
+  "migrate [--repo <dir>] [--apply] [--remove-legacy] [--harnesses ...]": {
+    "harnessPrompt": "Preview importing this project’s legacy harness instructions into Rulebook. List the proposed canonical rules without changing any files.",
+    "command": "node scripts/rulebook.mjs migrate --repo .",
+    "mcp": "{\"name\":\"rules_migrate\",\"arguments\":{\"repo_path\":\".\",\"dry_run\":true}}"
+  },
+  "rules_migrate(dry_run: false, harnesses)": "Apply the reviewed migration and generate rules for my chosen harnesses.",
+  "node <plugin>/scripts/rulebook.mjs migrate --apply": "Apply the reviewed migration and generate rules for my chosen harnesses.",
+  "hub_init": {
+    "harnessPrompt": "After I confirm the destination, initialize a local Rulebook hub named team-rules in ../team-rules. Leave its starter files uncommitted and skip global registration.",
+    "command": "node scripts/rulebook.mjs hub init ../team-rules --name team-rules --no-commit --no-register",
+    "mcp": "{\"name\":\"hub_init\",\"arguments\":{\"hub_path\":\"../team-rules\",\"name\":\"team-rules\",\"commit\":false,\"register\":false}}"
+  },
+  "hub init <dir> ...": {
+    "harnessPrompt": "After I confirm the destination, initialize a local Rulebook hub named team-rules in ../team-rules. Leave its starter files uncommitted and skip global registration.",
+    "command": "node scripts/rulebook.mjs hub init ../team-rules --name team-rules --no-commit --no-register",
+    "mcp": "{\"name\":\"hub_init\",\"arguments\":{\"hub_path\":\"../team-rules\",\"name\":\"team-rules\",\"commit\":false,\"register\":false}}"
+  },
+  "node scripts/rulebook.mjs hub init <dir>": "Create a new Rulebook hub in the directory I choose.",
+  "hub export-personal": {
+    "harnessPrompt": "Preview exporting my global Rulebook rules and policies to ../personal-rules. Keep my global setup unlinked and leave the files untouched.",
+    "command": "node scripts/rulebook.mjs hub export-personal ../personal-rules --no-link-global --dry-run",
+    "mcp": "{\"name\":\"hub_init\",\"arguments\":{\"hub_path\":\"../personal-rules\",\"from_global\":true,\"link_global\":false,\"dry_run\":true}}"
+  },
+  "hub export-personal [<dir> | --remote <uri>] [--transport <id>]": {
+    "harnessPrompt": "Preview exporting my global Rulebook rules and policies to ../personal-rules. Keep my global setup unlinked and leave the files untouched.",
+    "command": "node scripts/rulebook.mjs hub export-personal ../personal-rules --no-link-global --dry-run",
+    "mcp": "{\"name\":\"hub_init\",\"arguments\":{\"hub_path\":\"../personal-rules\",\"from_global\":true,\"link_global\":false,\"dry_run\":true}}"
+  },
+  "hub_init(from_global: true, remote: \"github:<user>/personal-rulebook-hub\", name: \"<user>-personal\")": "Export my global settings to a named personal hub in my private personal-rulebook-hub GitHub repository.",
+  "hub_extend": {
+    "harnessPrompt": "After I approve, configure the local hub at ../team-rules to inherit from the baseline hub at ../baseline. Leave the changes uncommitted.",
+    "command": "node scripts/rulebook.mjs hub extend --hub-path ../team-rules --parent baseline --parent-path ../baseline --no-commit",
+    "mcp": "{\"name\":\"hub_extend\",\"arguments\":{\"action\":\"add\",\"hub_path\":\"../team-rules\",\"parent_name\":\"baseline\",\"parent_path\":\"../baseline\",\"commit\":false}}"
+  },
+  "hub_extend(action: \"add\", hub_name, parent_name)": "Configure my selected hub to inherit rules from the parent hub I specify.",
+  "hub extend [--hub <n> | --hub-path <dir>] --parent <p> [--remote <url>] [--parent-path <rel>] [--ref <ref>] [--packs <a,b>] [--include <r>...] [--exclude <r>...] [--remove] [--required-packs <a,b>] [--no-commit]": {
+    "harnessPrompt": "After I approve, configure the local hub at ../team-rules to inherit from the baseline hub at ../baseline. Leave the changes uncommitted.",
+    "command": "node scripts/rulebook.mjs hub extend --hub-path ../team-rules --parent baseline --parent-path ../baseline --no-commit",
+    "mcp": "{\"name\":\"hub_extend\",\"arguments\":{\"action\":\"add\",\"hub_path\":\"../team-rules\",\"parent_name\":\"baseline\",\"parent_path\":\"../baseline\",\"commit\":false}}"
+  },
+  "node scripts/rulebook.mjs hub extend --hub <child> --parent <base> --remote <url> --packs base": "Configure the child hub to inherit the base pack from the parent hub at my supplied URL.",
+  "hub_extend(action: \"remove\", hub_name, parent_name)": "Remove the selected parent from this hub's inheritance list.",
+  "hub_extend(action: \"set-required-packs\", hub_name, required_packs: [\"security\"])": "Make the security pack mandatory for subscribers to this hub.",
+  "hub_register": {
+    "harnessPrompt": "List the hubs registered with Rulebook and identify the default hub.",
+    "command": "node scripts/rulebook.mjs hub list",
+    "mcp": "{\"name\":\"hub_register\",\"arguments\":{\"action\":\"list\"}}"
+  },
+  "hub register [--name <n>] [--hub-path <dir>] [--remote <uri>] [--transport <id>] [--set-default]": {
+    "harnessPrompt": "After I approve, register the local hub at ../team-rules under the name team-rules in my Rulebook configuration.",
+    "command": "node scripts/rulebook.mjs hub register --name team-rules --hub-path ../team-rules",
+    "mcp": "{\"name\":\"hub_register\",\"arguments\":{\"action\":\"register\",\"name\":\"team-rules\",\"hub_path\":\"../team-rules\"}}"
+  },
+  "hub list": {
+    "harnessPrompt": "List the hubs registered with Rulebook and identify the default hub.",
+    "command": "node scripts/rulebook.mjs hub list",
+    "mcp": "{\"name\":\"hub_register\",\"arguments\":{\"action\":\"list\"}}"
+  },
+  "hub unregister <name>": {
+    "harnessPrompt": "After I confirm, remove team-rules from my Rulebook hub registry. Leave the local hub files in place.",
+    "command": "node scripts/rulebook.mjs hub unregister team-rules",
+    "mcp": "{\"name\":\"hub_register\",\"arguments\":{\"action\":\"unregister\",\"name\":\"team-rules\"}}"
+  },
+  "hub transports": {
+    "harnessPrompt": "Show which transports Rulebook supports for connecting to a hub without a local clone.",
+    "command": "node scripts/rulebook.mjs hub transports",
+    "mcp": "{\"name\":\"hub_register\",\"arguments\":{\"action\":\"transports\"}}"
+  },
+  "hub_register(action: \"transports\")": "List supported hub transports and the source formats each accepts.",
+  "node scripts/rulebook.mjs hub transports": "List supported hub transports and the source formats each accepts.",
+  "hub_browse": {
+    "harnessPrompt": "Show the catalog of packs and rules in the registered team-rules hub.",
+    "command": "node scripts/rulebook.mjs hub browse --hub team-rules",
+    "mcp": "{\"name\":\"hub_browse\",\"arguments\":{\"action\":\"catalog\",\"hub_name\":\"team-rules\"}}"
+  },
+  "hub browse": {
+    "harnessPrompt": "Show the catalog of packs and rules in the registered team-rules hub.",
+    "command": "node scripts/rulebook.mjs hub browse --hub team-rules",
+    "mcp": "{\"name\":\"hub_browse\",\"arguments\":{\"action\":\"catalog\",\"hub_name\":\"team-rules\"}}"
+  },
+  "hub search <query>": {
+    "harnessPrompt": "Find rules matching “baseline” in the registered team-rules hub. Show their paths and descriptions.",
+    "command": "node scripts/rulebook.mjs hub search baseline --hub team-rules",
+    "mcp": "{\"name\":\"hub_browse\",\"arguments\":{\"action\":\"search\",\"hub_name\":\"team-rules\",\"query\":\"baseline\"}}"
+  },
+  "hub read <rule-path>": {
+    "harnessPrompt": "Read global/core.md from the registered team-rules hub and show its metadata and contents.",
+    "command": "node scripts/rulebook.mjs hub read global/core.md --hub team-rules",
+    "mcp": "{\"name\":\"hub_browse\",\"arguments\":{\"action\":\"read\",\"hub_name\":\"team-rules\",\"rule_path\":\"global/core.md\"}}"
+  },
+  "hub_store": {
+    "harnessPrompt": "Preview adding this project’s review-tests rule to the base pack in ../team-rules as workflows/review-tests. Leave the project and hub files unchanged.",
+    "command": "node scripts/rulebook.mjs hub store workflows/review-tests --hub-path ../team-rules --from-repo-rule review-tests --pack base --dry-run",
+    "mcp": "{\"name\":\"hub_store\",\"arguments\":{\"hub_path\":\"../team-rules\",\"name\":\"workflows/review-tests\",\"from_repo_rule\":\"review-tests\",\"pack\":\"base\",\"dry_run\":true}}"
+  },
+  "hub store [<name>] [--remote <uri>] ...": {
+    "harnessPrompt": "Preview adding this project’s review-tests rule to the base pack in ../team-rules as workflows/review-tests. Leave the project and hub files unchanged.",
+    "command": "node scripts/rulebook.mjs hub store workflows/review-tests --hub-path ../team-rules --from-repo-rule review-tests --pack base --dry-run",
+    "mcp": "{\"name\":\"hub_store\",\"arguments\":{\"hub_path\":\"../team-rules\",\"name\":\"workflows/review-tests\",\"from_repo_rule\":\"review-tests\",\"pack\":\"base\",\"dry_run\":true}}"
+  },
+  "hub_store(from_repo_rule, link_local: true, pack)": "Promote the selected project rule to a shared pack and link the local copy to it.",
+  "hub store-policy": {
+    "harnessPrompt": "Preview adding this project’s review-publish policy to the base pack in ../team-rules. Leave the hub unchanged.",
+    "command": "node scripts/rulebook.mjs hub store-policy --hub-path ../team-rules --from-policy review-publish --pack base --dry-run",
+    "mcp": "{\"name\":\"hub_store\",\"arguments\":{\"hub_path\":\"../team-rules\",\"from_policy_id\":\"review-publish\",\"from_scope\":\"project\",\"pack\":\"base\",\"dry_run\":true}}"
+  },
+  "rulebook hub store-policy": "Save the approved execution policy in the shared rule pack I choose.",
+  "hub store-policy [<policy.json>] [--remote <uri>] [--from-policy <id>] [--global] [--pack <p>] [--locked]": {
+    "harnessPrompt": "Preview adding this project’s review-publish policy to the base pack in ../team-rules. Leave the hub unchanged.",
+    "command": "node scripts/rulebook.mjs hub store-policy --hub-path ../team-rules --from-policy review-publish --pack base --dry-run",
+    "mcp": "{\"name\":\"hub_store\",\"arguments\":{\"hub_path\":\"../team-rules\",\"from_policy_id\":\"review-publish\",\"from_scope\":\"project\",\"pack\":\"base\",\"dry_run\":true}}"
+  },
+  "hub_subscribe": {
+    "harnessPrompt": "After I confirm, subscribe this repository to the base pack from the registered team-rules hub. Save the subscription and defer pulling rules.",
+    "command": "node scripts/rulebook.mjs hub subscribe --repo . --hub team-rules --packs base --no-pull",
+    "mcp": "{\"name\":\"hub_subscribe\",\"arguments\":{\"action\":\"subscribe\",\"scope\":\"project\",\"repo_path\":\".\",\"hub_name\":\"team-rules\",\"packs\":[\"base\"],\"pull\":false}}"
+  },
+  "hub subscribe": {
+    "harnessPrompt": "After I confirm, subscribe this repository to the base pack from the registered team-rules hub. Save the subscription and defer pulling rules.",
+    "command": "node scripts/rulebook.mjs hub subscribe --repo . --hub team-rules --packs base --no-pull",
+    "mcp": "{\"name\":\"hub_subscribe\",\"arguments\":{\"action\":\"subscribe\",\"scope\":\"project\",\"repo_path\":\".\",\"hub_name\":\"team-rules\",\"packs\":[\"base\"],\"pull\":false}}"
+  },
+  "hub_subscribe(action: \"subscribe\", scope, hub_name, packs, include, exclude)": "Subscribe this project to the packs I select from my chosen hub, honoring my inclusion and exclusion filters.",
+  "hub subscribe [--global | --repo <dir>] [--hub <n>] [--hub-path <dir>] [--remote <uri>] [--transport <id>] [--packs a,b] [--include <r>...] [--exclude <r>...] [--ref <ref>] [--replace] [--before <h> | --after <h> | --position <n>] [--no-pull] [--force] [--fetch]": {
+    "harnessPrompt": "After I confirm, subscribe this repository to the base pack from the registered team-rules hub. Save the subscription and defer pulling rules.",
+    "command": "node scripts/rulebook.mjs hub subscribe --repo . --hub team-rules --packs base --no-pull",
+    "mcp": "{\"name\":\"hub_subscribe\",\"arguments\":{\"action\":\"subscribe\",\"scope\":\"project\",\"repo_path\":\".\",\"hub_name\":\"team-rules\",\"packs\":[\"base\"],\"pull\":false}}"
+  },
+  "hub unsubscribe <name>": {
+    "harnessPrompt": "After I confirm, unsubscribe this project from team-rules. Defer pulling changes from the remaining hubs.",
+    "command": "node scripts/rulebook.mjs hub unsubscribe team-rules --repo . --no-pull",
+    "mcp": "{\"name\":\"hub_subscribe\",\"arguments\":{\"action\":\"unsubscribe\",\"scope\":\"project\",\"repo_path\":\".\",\"hub_name\":\"team-rules\",\"pull\":false}}"
+  },
+  "hub_subscribe(action: \"unsubscribe\", scope, hub_name)": "Remove the selected hub subscription from this project.",
+  "hub reorder <h1,h2,...>": {
+    "harnessPrompt": "After I approve, order this project’s subscriptions with baseline first and team-rules second. Defer pulling rules.",
+    "command": "node scripts/rulebook.mjs hub reorder baseline,team-rules --repo . --no-pull",
+    "mcp": "{\"name\":\"hub_subscribe\",\"arguments\":{\"action\":\"reorder\",\"scope\":\"project\",\"repo_path\":\".\",\"order\":[\"baseline\",\"team-rules\"],\"pull\":false}}"
+  },
+  "hub_sync": {
+    "harnessPrompt": "After I approve, sync this project’s subscribed Rulebook hubs and refresh its generated instructions. Report local conflicts instead of forcing changes.",
+    "command": "node scripts/rulebook.mjs hub sync --repo .",
+    "mcp": "{\"name\":\"hub_sync\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "hub sync|check [--global | --repo <dir>] [--check] [--fetch] [--force]": {
+    "harnessPrompt": "After I approve, sync this project’s subscribed Rulebook hubs and refresh its generated instructions. Report local conflicts instead of forcing changes.",
+    "command": "node scripts/rulebook.mjs hub sync --repo .",
+    "mcp": "{\"name\":\"hub_sync\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "hub_sync(scope, check: true)": "Check the subscribed hubs for changes without modifying this project.",
+  "hub_sync(scope, check: false, fetch: true)": "Fetch upstream hub changes and synchronize the subscribed rules.",
+  "hub_sync(scope, check: true|false, fetch: true)": "Fetch the latest upstream rules and let me review the differences before applying them.",
+  "hub push [--hub <n>] [--dry-run]": {
+    "harnessPrompt": "Preview pushing the committed changes in the registered team-rules hub to its configured remote. Leave the remote unchanged.",
+    "command": "node scripts/rulebook.mjs hub push --hub team-rules --dry-run",
+    "mcp": "{\"name\":\"hub_sync\",\"arguments\":{\"hub_name\":\"team-rules\",\"push\":true,\"dry_run\":true}}"
+  },
+  "rulebook_open_dashboard": {
+    "harnessPrompt": "Open the Rulebook Network Dashboard in my browser on the Hubs tab so I can review the registered hubs.",
+    "command": "node scripts/rulebook.mjs dashboard --tab hubs",
+    "mcp": "{\"name\":\"rulebook_open_dashboard\",\"arguments\":{\"tab\":\"hubs\",\"open_browser\":true}}"
+  },
+  "rulebook_open_dashboard(open_browser: true)": "Open the Rulebook dashboard in my browser and show the network of hubs and workspaces.",
+  "rulebook dashboard": "Open the Rulebook dashboard in my browser and show the network of hubs and workspaces.",
+  "node scripts/rulebook.mjs dashboard": "Open the Rulebook dashboard in my browser and show the network of hubs and workspaces.",
+  "dashboard [--port <n>] [--tab network|hubs|rules|workspaces] [--hub <name>] [--no-open] [--json]": {
+    "harnessPrompt": "Open the Rulebook Network Dashboard in my browser on the Hubs tab so I can review the registered hubs.",
+    "command": "node scripts/rulebook.mjs dashboard --tab hubs",
+    "mcp": "{\"name\":\"rulebook_open_dashboard\",\"arguments\":{\"tab\":\"hubs\",\"open_browser\":true}}"
+  },
+  "rulebook_dashboard_watch": {
+    "harnessPrompt": "In the embedded Rulebook dashboard, use the app-only watcher to check for changes since revision rev-a1b2c3d4e5f6. Wait up to ten seconds for an updated snapshot.",
+    "mcp": "{\"name\":\"rulebook_dashboard_watch\",\"arguments\":{\"since_revision\":\"rev-a1b2c3d4e5f6\",\"timeout_ms\":10000}}"
+  },
+  "optimize": {
+    "harnessPrompt": "Review this workspace, my global Rulebook installation and registered hubs. Suggest improvements to rules, storage, hubs and policies without applying changes.",
+    "command": "node scripts/rulebook.mjs optimize",
+    "mcp": "{\"name\":\"optimize\",\"arguments\":{}}",
+    "inline": true
+  },
+  "rulebook optimize": "Analyze my Rulebook setup and suggest improvements to rules, storage, hubs and policies without changing anything.",
+  "optimize [--global] [--repo <r>...] [--directory <d>...] [--hub <h>...] [--staged] [--check]": {
+    "harnessPrompt": "Review this workspace, my global Rulebook installation and registered hubs. Suggest improvements to rules, storage, hubs and policies without applying changes.",
+    "command": "node scripts/rulebook.mjs optimize",
+    "mcp": "{\"name\":\"optimize\",\"arguments\":{}}"
+  },
+  "rulebook optimize --staged": "Check the Rulebook changes staged for this commit and suggest improvements.",
+  "optimize_rules": {
+    "harnessPrompt": "Find duplicate instructions, overly broad globs and oversized always-on rules in this repository. Show potential savings without changing any files.",
+    "command": "node scripts/rulebook.mjs optimize rules --repo .",
+    "mcp": "{\"name\":\"optimize_rules\",\"arguments\":{\"repos\":[\".\"]}}"
+  },
+  "optimize rules": {
+    "harnessPrompt": "Find duplicate instructions, overly broad globs and oversized always-on rules in this repository. Show potential savings without changing any files.",
+    "command": "node scripts/rulebook.mjs optimize rules --repo .",
+    "mcp": "{\"name\":\"optimize_rules\",\"arguments\":{\"repos\":[\".\"]}}"
+  },
+  "optimize rules [--global] [--repo <r>...] [--directory <d>...]": {
+    "harnessPrompt": "Find duplicate instructions, overly broad globs and oversized always-on rules in this repository. Show potential savings without changing any files.",
+    "command": "node scripts/rulebook.mjs optimize rules --repo .",
+    "mcp": "{\"name\":\"optimize_rules\",\"arguments\":{\"repos\":[\".\"]}}"
+  },
+  "optimize_rule_storage": {
+    "harnessPrompt": "Review Rulebook storage in this repository for stale files and backup cleanup opportunities, using a five-snapshot retention target and a 30-day age limit. Leave all files in place.",
+    "command": "node scripts/rulebook.mjs optimize storage --repo . --keep-backups 5 --max-age-days 30",
+    "mcp": "{\"name\":\"optimize_rule_storage\",\"arguments\":{\"repos\":[\".\"],\"keep_backups\":5,\"max_backup_age_days\":30}}"
+  },
+  "optimize storage": {
+    "harnessPrompt": "Review Rulebook storage in this repository for stale files and backup cleanup opportunities, using a five-snapshot retention target and a 30-day age limit. Leave all files in place.",
+    "command": "node scripts/rulebook.mjs optimize storage --repo . --keep-backups 5 --max-age-days 30",
+    "mcp": "{\"name\":\"optimize_rule_storage\",\"arguments\":{\"repos\":[\".\"],\"keep_backups\":5,\"max_backup_age_days\":30}}"
+  },
+  "optimize storage [--global] [--repo <r>...] [--directory <d>...] [--keep-backups <n>] [--max-age-days <d>]": {
+    "harnessPrompt": "Review Rulebook storage in this repository for stale files and backup cleanup opportunities, using a five-snapshot retention target and a 30-day age limit. Leave all files in place.",
+    "command": "node scripts/rulebook.mjs optimize storage --repo . --keep-backups 5 --max-age-days 30",
+    "mcp": "{\"name\":\"optimize_rule_storage\",\"arguments\":{\"repos\":[\".\"],\"keep_backups\":5,\"max_backup_age_days\":30}}"
+  },
+  "optimize_hubs": {
+    "harnessPrompt": "Review this project’s Rulebook hubs for broken pack references, redundant subscriptions and rules shared across hubs. Report recommendations without making changes.",
+    "command": "node scripts/rulebook.mjs optimize hubs --repo .",
+    "mcp": "{\"name\":\"optimize_hubs\",\"arguments\":{\"repos\":[\".\"]}}"
+  },
+  "optimize hubs": {
+    "harnessPrompt": "Review this project’s Rulebook hubs for broken pack references, redundant subscriptions and rules shared across hubs. Report recommendations without making changes.",
+    "command": "node scripts/rulebook.mjs optimize hubs --repo .",
+    "mcp": "{\"name\":\"optimize_hubs\",\"arguments\":{\"repos\":[\".\"]}}"
+  },
+  "optimize hubs [--global] [--repo <r>...] [--directory <d>...] [--hub <h>...]": {
+    "harnessPrompt": "Review this project’s Rulebook hubs for broken pack references, redundant subscriptions and rules shared across hubs. Report recommendations without making changes.",
+    "command": "node scripts/rulebook.mjs optimize hubs --repo .",
+    "mcp": "{\"name\":\"optimize_hubs\",\"arguments\":{\"repos\":[\".\"]}}"
+  },
+  "optimize_policies": {
+    "harnessPrompt": "Review this repository’s Rulebook policies for duplicate, contradictory or shadowed decisions. Identify any written rules that could become enforceable policies.",
+    "command": "node scripts/rulebook.mjs optimize policies --repo .",
+    "mcp": "{\"name\":\"optimize_policies\",\"arguments\":{\"repos\":[\".\"]}}"
+  },
+  "optimize policies": {
+    "harnessPrompt": "Review this repository’s Rulebook policies for duplicate, contradictory or shadowed decisions. Identify any written rules that could become enforceable policies.",
+    "command": "node scripts/rulebook.mjs optimize policies --repo .",
+    "mcp": "{\"name\":\"optimize_policies\",\"arguments\":{\"repos\":[\".\"]}}"
+  },
+  "optimize policies [--global] [--repo <r>...] [--directory <d>...]": {
+    "harnessPrompt": "Review this repository’s Rulebook policies for duplicate, contradictory or shadowed decisions. Identify any written rules that could become enforceable policies.",
+    "command": "node scripts/rulebook.mjs optimize policies --repo .",
+    "mcp": "{\"name\":\"optimize_policies\",\"arguments\":{\"repos\":[\".\"]}}"
+  },
+  "optimize_apply": {
+    "harnessPrompt": "Preview the low-risk Rulebook fixes available for this repository. Show which actions would run and leave all files unchanged.",
+    "command": "node scripts/rulebook.mjs optimize apply --repo . --safe-only --dry-run",
+    "mcp": "{\"name\":\"optimize_apply\",\"arguments\":{\"repos\":[\".\"],\"safe_only\":true,\"dry_run\":true}}"
+  },
+  "optimize_apply(safe_only: true)": "Back up affected Rulebook files and apply only the low-risk improvements.",
+  "optimize apply [--safe-only | --action <id>...] [--domain <d>...] [--dry-run]": {
+    "harnessPrompt": "Preview the low-risk Rulebook fixes available for this repository. Show which actions would run and leave all files unchanged.",
+    "command": "node scripts/rulebook.mjs optimize apply --repo . --safe-only --dry-run",
+    "mcp": "{\"name\":\"optimize_apply\",\"arguments\":{\"repos\":[\".\"],\"safe_only\":true,\"dry_run\":true}}"
+  },
+  "optimize_apply(action_ids: [...])": "Back up the affected files and apply only the Rulebook recommendations I selected.",
+  "agy plugin import claude": "Import my selected Claude Code plugin into Antigravity.",
+  "agy plugin install": "Install my chosen Antigravity plugin.",
+  "agy plugin validate": "Validate the Antigravity plugin in this checkout.",
+  "agy plugin validate --json": "Validate the Antigravity plugin directory and show results as JSON.",
+  "agy plugin validate --json <dir>": "Validate the Antigravity plugin directory and show results as JSON.",
+  "bash -lc": "Run my chosen command in a Bash login shell.",
+  "cd /target && claude --plugin-dir /path/to/plugin": "Open the target directory.\nStart Claude Code there with my local plugin.",
+  "claude --debug": "Start Claude Code with debugging enabled.",
+  "claude --plugin-dir .": "Start Claude Code with this directory loaded as a plugin.",
+  "claude --plugin-dir /path/to/plugin": "Start Claude Code with the local plugin directory I choose.",
+  "claude --plugin-dir <path> plugin list": "Load my local plugin directory and list the plugins Claude Code sees.",
+  "claude plugin eval": "Evaluate the selected Claude Code plugin.",
+  "claude plugin update": "Update the Claude Code plugin I choose.",
+  "claude plugin validate": "Validate my Claude Code plugin.",
+  "claude plugin validate --strict": "Validate my Claude Code plugin directory in strict mode.",
+  "claude plugin validate --strict <plugin-dir>": "Validate my Claude Code plugin directory in strict mode.",
+  "codex plugin add <plugin>@<marketplace>": "Add the plugin I choose from the specified Codex marketplace.",
+  "codex plugin marketplace add <dir>": "Register my local marketplace directory with Codex.",
+  "codex plugin marketplace add|list|upgrade|remove": "List my Codex marketplaces and let me choose which one to add, upgrade or remove.",
+  "gcloud auth": "Show the Google Cloud authentication options for accessing my hub.",
+  "gh auth token": "Use the existing GitHub CLI credential locally without displaying the token.",
+  "git add": "Stage the Git changes I select.",
+  "git archive": "Create a local archive of the Git revision I choose.",
+  "git clone": "Clone my chosen repository into a new checkout.",
+  "git commit": "Commit my staged changes using the approved message.",
+  "git credential fill": "Resolve the needed Git credential locally through my configured helper. Keep its value private.",
+  "git diff": "Show unstaged changes in this checkout.",
+  "git status": "Show this Git branch and its pending changes.",
+  "node ${PLUGIN_ROOT}/scripts/rulebook.mjs mcp": "Start the Rulebook MCP server over standard input and output.",
+  "node scripts/rulebook.mjs mcp": "Start the Rulebook MCP server over standard input and output.",
+  "node scripts/rulebook.mjs mcp [--no-hot-reload]": "Start the Rulebook MCP server over standard input and output.",
+  "node --check": "Check this JavaScript file's syntax without running it.",
+  "node --test test/*.test.mjs": "Run all Node test files matching test/*.test.mjs.",
+  "node scripts/rulebook.mjs <command>": "Use the Rulebook CLI from this checkout to perform my selected task.",
+  "npm run dev:antigravity": "Start Rulebook's local Antigravity development helper.",
+  "dev:antigravity -- status": "Check whether Antigravity is linked to my local Rulebook checkout.",
+  "npm run dev:check": "Run Rulebook's local development checks.",
+  "npm run dev:claude": "Launch Claude Code with this local Rulebook checkout for testing.",
+  "npm run dev:codex": "Start a Codex development session using my local Rulebook checkout.",
+  "npm run hooks:install": "Install the project Git hooks.",
+  "npm run test:claude": "Run Rulebook's Claude Code integration tests.",
+  "npm test": "Run the project's test suite.",
+  "sed -n": "Print only the selected lines from the input.",
+  "tar -cf -": "Write a tar archive of my selected files to standard output.",
+  "tar -xf -": "Extract the tar archive read from standard input.",
+  "claude --plugin-dir <path>": "Start Claude Code with the plugin from the local directory I specify.",
+  "optimize()": {
+    "harnessPrompt": "Review this workspace, my global Rulebook installation and registered hubs. Suggest improvements to rules, storage, hubs and policies without applying changes.",
+    "command": "node scripts/rulebook.mjs optimize",
+    "mcp": "{\"name\":\"optimize\",\"arguments\":{}}"
+  },
+  "docs list": {
+    "harnessPrompt": "List the Codex reference guides bundled with Rulebook and show their topics and resource URIs.",
+    "command": "node scripts/rulebook.mjs docs list --provider codex",
+    "mcp": "{\"name\":\"docs_list\",\"arguments\":{\"provider\":\"codex\"}}"
+  },
+  "docs read": {
+    "harnessPrompt": "Open Rulebook’s bundled Codex guide to AGENTS.md and show the official source links.",
+    "command": "node scripts/rulebook.mjs docs read --provider codex --topic agents-md",
+    "mcp": "{\"name\":\"docs_read\",\"arguments\":{\"provider\":\"codex\",\"topic\":\"agents-md\"}}"
+  },
+  "docs read --provider <p> --topic <t>": {
+    "harnessPrompt": "Open Rulebook’s bundled Codex guide to AGENTS.md and show the official source links.",
+    "command": "node scripts/rulebook.mjs docs read --provider codex --topic agents-md",
+    "mcp": "{\"name\":\"docs_read\",\"arguments\":{\"provider\":\"codex\",\"topic\":\"agents-md\"}}"
+  },
+  "docs read --uri <u>": {
+    "harnessPrompt": "Read the Rulebook reference at rulebook://docs/codex/agents-md and show the source links.",
+    "command": "node scripts/rulebook.mjs docs read --uri rulebook://docs/codex/agents-md",
+    "mcp": "{\"name\":\"docs_read\",\"arguments\":{\"uri\":\"rulebook://docs/codex/agents-md\"}}"
+  },
+  "docs search": {
+    "harnessPrompt": "Find up to three bundled Codex references about instruction files. Show the most relevant matches first.",
+    "command": "node scripts/rulebook.mjs docs search 'instruction files' --provider codex --limit 3",
+    "mcp": "{\"name\":\"docs_search\",\"arguments\":{\"query\":\"instruction files\",\"provider\":\"codex\",\"limit\":3}}"
+  },
+  "docs search <query>": {
+    "harnessPrompt": "Find up to three bundled Codex references about instruction files. Show the most relevant matches first.",
+    "command": "node scripts/rulebook.mjs docs search 'instruction files' --provider codex --limit 3",
+    "mcp": "{\"name\":\"docs_search\",\"arguments\":{\"query\":\"instruction files\",\"provider\":\"codex\",\"limit\":3}}"
+  },
+  "docs matrix": {
+    "harnessPrompt": "Use the Rulebook reference matrix to compare how Claude Code, Codex and Antigravity apply rules to files that match a glob.",
+    "command": "node scripts/rulebook.mjs docs matrix glob",
+    "mcp": "{\"name\":\"docs_matrix\",\"arguments\":{\"topic\":\"glob\"}}"
+  },
+  "bootstrap": {
+    "harnessPrompt": "Preview Rulebook setup for this repository. Show which harnesses and existing instructions it would adopt without applying the changes.",
+    "command": "node scripts/rulebook.mjs bootstrap --repo . --dry-run",
+    "mcp": "{\"name\":\"rules_bootstrap\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"dry_run\":true}}"
+  },
+  "adopt": {
+    "harnessPrompt": "Preview how Rulebook would consolidate this repository’s unmanaged harness instructions and policies. Leave the original files in place.",
+    "command": "node scripts/rulebook.mjs adopt --repo .",
+    "mcp": "{\"name\":\"rules_adopt\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"dry_run\":true}}"
+  },
+  "adopt --apply": {
+    "harnessPrompt": "After I approve the adoption preview, back up and consolidate this project’s unmanaged harness rules and policies with Rulebook.",
+    "command": "node scripts/rulebook.mjs adopt --repo . --apply",
+    "mcp": "{\"name\":\"rules_adopt\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"dry_run\":false}}"
+  },
+  "absorb": {
+    "harnessPrompt": "Preview how Rulebook would reconcile direct edits to this repository’s harness files with its canonical rules and policies. Report conflicts without applying edits.",
+    "command": "node scripts/rulebook.mjs absorb --repo . --dry-run",
+    "mcp": "{\"name\":\"rules_absorb\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"dry_run\":true}}"
+  },
+  "restore": {
+    "harnessPrompt": "List the available Rulebook backup snapshots for this repository with their IDs and dates. Leave the files untouched.",
+    "command": "node scripts/rulebook.mjs restore --repo .",
+    "mcp": "{\"name\":\"rules_restore\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "restore <backup-id>": {
+    "harnessPrompt": "Check that project backup 2026-12-01T12-00-00-000Z-adopt-a1b2 is the snapshot I chose. Show which files it would overwrite and wait for my approval before restoring them.",
+    "command": "node scripts/rulebook.mjs restore 2026-12-01T12-00-00-000Z-adopt-a1b2 --repo .",
+    "mcp": "{\"name\":\"rules_restore\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"backup_id\":\"2026-12-01T12-00-00-000Z-adopt-a1b2\"}}"
+  },
+  "policy list": {
+    "harnessPrompt": "List the canonical Rulebook policies for this project and show the decisions each one enforces.",
+    "command": "node scripts/rulebook.mjs policy list --repo .",
+    "mcp": "{\"name\":\"policy_manage\",\"arguments\":{\"action\":\"list\",\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "policy": {
+    "harnessPrompt": "List the canonical Rulebook policies for this project and show the decisions each one enforces.",
+    "command": "node scripts/rulebook.mjs policy list --repo .",
+    "mcp": "{\"name\":\"policy_manage\",\"arguments\":{\"action\":\"list\",\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "policy upsert": {
+    "harnessPrompt": "Check that review-publish.json defines the review-publish policy requiring approval for npm publish. After I confirm, save that policy in this project and synchronize its harness files.",
+    "command": "node scripts/rulebook.mjs policy upsert review-publish.json --repo .",
+    "mcp": "{\"name\":\"policy_manage\",\"arguments\":{\"action\":\"upsert\",\"scope\":\"project\",\"repo_path\":\".\",\"id\":\"review-publish\",\"description\":\"Require approval before publishing packages.\",\"rules\":[{\"kind\":\"command\",\"pattern\":[\"npm\",\"publish\"],\"decision\":\"prompt\",\"justification\":\"Require approval before publishing packages.\"}]}}"
+  },
+  "policy upsert <policy.json>": {
+    "harnessPrompt": "Check that review-publish.json defines the review-publish policy requiring approval for npm publish. After I confirm, save that policy in this project and synchronize its harness files.",
+    "command": "node scripts/rulebook.mjs policy upsert review-publish.json --repo .",
+    "mcp": "{\"name\":\"policy_manage\",\"arguments\":{\"action\":\"upsert\",\"scope\":\"project\",\"repo_path\":\".\",\"id\":\"review-publish\",\"description\":\"Require approval before publishing packages.\",\"rules\":[{\"kind\":\"command\",\"pattern\":[\"npm\",\"publish\"],\"decision\":\"prompt\",\"justification\":\"Require approval before publishing packages.\"}]}}"
+  },
+  "policy remove": {
+    "harnessPrompt": "Show what removing the review-publish policy would change. After I approve, remove it from this project and synchronize the harness files.",
+    "command": "node scripts/rulebook.mjs policy remove review-publish --repo .",
+    "mcp": "{\"name\":\"policy_manage\",\"arguments\":{\"action\":\"remove\",\"scope\":\"project\",\"repo_path\":\".\",\"id\":\"review-publish\"}}"
+  },
+  "policy remove <id>": {
+    "harnessPrompt": "Show what removing the review-publish policy would change. After I approve, remove it from this project and synchronize the harness files.",
+    "command": "node scripts/rulebook.mjs policy remove review-publish --repo .",
+    "mcp": "{\"name\":\"policy_manage\",\"arguments\":{\"action\":\"remove\",\"scope\":\"project\",\"repo_path\":\".\",\"id\":\"review-publish\"}}"
+  },
+  "policy import": {
+    "harnessPrompt": "Review the Starlark rule in review-publish.rules that asks for approval before npm publish. After I approve, import it as the review-publish policy in this project and synchronize the harness files.",
+    "command": "node scripts/rulebook.mjs policy import review-publish.rules --id review-publish --description 'Require approval before publishing packages.' --repo .",
+    "mcp": "{\"name\":\"policy_manage\",\"arguments\":{\"action\":\"import\",\"scope\":\"project\",\"repo_path\":\".\",\"id\":\"review-publish\",\"description\":\"Require approval before publishing packages.\",\"starlark\":\"prefix_rule(pattern = [\\\"npm\\\", \\\"publish\\\"], decision = \\\"prompt\\\", justification = \\\"Require approval before publishing packages.\\\")\"}}"
+  },
+  "policy import <file.rules>": {
+    "harnessPrompt": "Review the Starlark rule in review-publish.rules that asks for approval before npm publish. After I approve, import it as the review-publish policy in this project and synchronize the harness files.",
+    "command": "node scripts/rulebook.mjs policy import review-publish.rules --id review-publish --description 'Require approval before publishing packages.' --repo .",
+    "mcp": "{\"name\":\"policy_manage\",\"arguments\":{\"action\":\"import\",\"scope\":\"project\",\"repo_path\":\".\",\"id\":\"review-publish\",\"description\":\"Require approval before publishing packages.\",\"starlark\":\"prefix_rule(pattern = [\\\"npm\\\", \\\"publish\\\"], decision = \\\"prompt\\\", justification = \\\"Require approval before publishing packages.\\\")\"}}"
+  },
+  "policy check": {
+    "harnessPrompt": "Check how this project’s effective Rulebook policies would handle npm publish. Show the decision without running the command.",
+    "command": "node scripts/rulebook.mjs policy check --command 'npm publish' --repo .",
+    "mcp": "{\"name\":\"policy_manage\",\"arguments\":{\"action\":\"check\",\"scope\":\"project\",\"repo_path\":\".\",\"command\":\"npm publish\"}}"
+  },
+  "policy check -- <command>": {
+    "harnessPrompt": "Check how this project’s effective Rulebook policies would handle npm publish. Show the decision without running the command.",
+    "command": "node scripts/rulebook.mjs policy check --command 'npm publish' --repo .",
+    "mcp": "{\"name\":\"policy_manage\",\"arguments\":{\"action\":\"check\",\"scope\":\"project\",\"repo_path\":\".\",\"command\":\"npm publish\"}}"
+  },
+  "policy check --url <url>": {
+    "harnessPrompt": "Evaluate https://example.org against this project’s effective network policies without visiting the site.",
+    "command": "node scripts/rulebook.mjs policy check --url https://example.org --repo .",
+    "mcp": "{\"name\":\"policy_manage\",\"arguments\":{\"action\":\"check\",\"scope\":\"project\",\"repo_path\":\".\",\"url\":\"https://example.org\"}}"
+  },
+  "status": {
+    "harnessPrompt": "Show the current Rulebook version, initialization and sync status for this repository and my global configuration, including registered hubs.",
+    "command": "node scripts/rulebook.mjs status --repo .",
+    "mcp": "{\"name\":\"rules_status\",\"arguments\":{\"repo_path\":\".\"}}"
+  },
+  "init": {
+    "harnessPrompt": "Preview initializing Rulebook for Claude Code and Codex in this project with a standalone sync script. Show the proposed files before writing anything.",
+    "command": "node scripts/rulebook.mjs init --repo . --harnesses claude,codex --embed-sync --dry-run",
+    "mcp": "{\"name\":\"rules_init\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"harnesses\":[\"claude\",\"codex\"],\"embed_sync\":true,\"dry_run\":true}}"
+  },
+  "list": {
+    "harnessPrompt": "List the local and inherited rules for this project, including their modes, scopes and projected harness files.",
+    "command": "node scripts/rulebook.mjs list --repo .",
+    "mcp": "{\"name\":\"rules_list\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "read": {
+    "harnessPrompt": "Read the canonical rule hub/plugin-rulebook-hub/global/core.md from this repository and show its compiled harness previews.",
+    "command": "node scripts/rulebook.mjs read hub/plugin-rulebook-hub/global/core.md --repo .",
+    "mcp": "{\"name\":\"rules_read\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"name\":\"hub/plugin-rulebook-hub/global/core.md\"}}"
+  },
+  "read <name>": {
+    "harnessPrompt": "Read the canonical rule hub/plugin-rulebook-hub/global/core.md from this repository and show its compiled harness previews.",
+    "command": "node scripts/rulebook.mjs read hub/plugin-rulebook-hub/global/core.md --repo .",
+    "mcp": "{\"name\":\"rules_read\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"name\":\"hub/plugin-rulebook-hub/global/core.md\"}}"
+  },
+  "upsert": {
+    "harnessPrompt": "After I confirm, create or update the always-on project rule review-tests with the text “Run the unit tests before requesting review.” Leave the generated harness files unchanged.",
+    "command": "node scripts/rulebook.mjs upsert review-tests --mode always --body 'Run the unit tests before requesting review.' --no-sync --repo .",
+    "mcp": "{\"name\":\"rules_upsert\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"name\":\"review-tests\",\"mode\":\"always\",\"body\":\"Run the unit tests before requesting review.\",\"sync\":false}}"
+  },
+  "upsert <name> --mode <mode>": {
+    "harnessPrompt": "After I confirm, create or update the always-on project rule review-tests with the text “Run the unit tests before requesting review.” Leave the generated harness files unchanged.",
+    "command": "node scripts/rulebook.mjs upsert review-tests --mode always --body 'Run the unit tests before requesting review.' --no-sync --repo .",
+    "mcp": "{\"name\":\"rules_upsert\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"name\":\"review-tests\",\"mode\":\"always\",\"body\":\"Run the unit tests before requesting review.\",\"sync\":false}}"
+  },
+  "remove": {
+    "harnessPrompt": "After I confirm, remove the review-tests rule from this project and update the generated harness files.",
+    "command": "node scripts/rulebook.mjs remove review-tests --repo .",
+    "mcp": "{\"name\":\"rules_remove\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"name\":\"review-tests\"}}"
+  },
+  "remove <name>": {
+    "harnessPrompt": "After I confirm, remove the review-tests rule from this project and update the generated harness files.",
+    "command": "node scripts/rulebook.mjs remove review-tests --repo .",
+    "mcp": "{\"name\":\"rules_remove\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"name\":\"review-tests\"}}"
+  },
+  "sync": {
+    "harnessPrompt": "After I approve, regenerate this project’s harness files from its canonical Rulebook rules. Report any conflicts without forcing overwrites.",
+    "command": "node scripts/rulebook.mjs sync --repo .",
+    "mcp": "{\"name\":\"rules_sync\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "sync [--global | --repo <dir>] [--check] [--force] (alias: check)": {
+    "harnessPrompt": "After I approve, regenerate this project’s harness files from its canonical Rulebook rules. Report any conflicts without forcing overwrites.",
+    "command": "node scripts/rulebook.mjs sync --repo .",
+    "mcp": "{\"name\":\"rules_sync\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "sync --check": {
+    "harnessPrompt": "Compare this project’s generated instructions with its canonical Rulebook rules and show any drift without applying changes.",
+    "command": "node scripts/rulebook.mjs sync --check --repo .",
+    "mcp": "{\"name\":\"rules_sync\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"check\":true}}"
+  },
+  "audit": {
+    "harnessPrompt": "Audit this project’s Rulebook rules, generated harness files and hub subscriptions. Flag budget overages, invalid globs and drift.",
+    "command": "node scripts/rulebook.mjs audit --repo .",
+    "mcp": "{\"name\":\"rules_audit\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "explain": {
+    "harnessPrompt": "Explain how hub/plugin-rulebook-hub/global/core.md reaches this project, which hub provides it and whether local overrides affect it.",
+    "command": "node scripts/rulebook.mjs explain --rule hub/plugin-rulebook-hub/global/core.md --repo .",
+    "mcp": "{\"name\":\"rules_explain\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"rule\":\"hub/plugin-rulebook-hub/global/core.md\"}}"
+  },
+  "config migrate --apply": {
+    "harnessPrompt": "After I approve the preview, migrate this project’s Rulebook configuration and hub lockfile to the current multi-hub format.",
+    "command": "node scripts/rulebook.mjs config migrate --repo . --apply",
+    "mcp": "{\"name\":\"rules_migrate_config\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"dry_run\":false}}"
+  },
+  "migrate": {
+    "harnessPrompt": "Preview importing this project’s legacy harness instructions into Rulebook. List the proposed canonical rules without changing any files.",
+    "command": "node scripts/rulebook.mjs migrate --repo .",
+    "mcp": "{\"name\":\"rules_migrate\",\"arguments\":{\"repo_path\":\".\",\"dry_run\":true}}"
+  },
+  "migrate --apply": {
+    "harnessPrompt": "After I approve the migration preview, import this project’s legacy harness instructions into Rulebook and keep the legacy files.",
+    "command": "node scripts/rulebook.mjs migrate --repo . --apply",
+    "mcp": "{\"name\":\"rules_migrate\",\"arguments\":{\"repo_path\":\".\",\"dry_run\":false,\"remove_legacy\":false}}"
+  },
+  "hub init": {
+    "harnessPrompt": "After I confirm the destination, initialize a local Rulebook hub named team-rules in ../team-rules. Leave its starter files uncommitted and skip global registration.",
+    "command": "node scripts/rulebook.mjs hub init ../team-rules --name team-rules --no-commit --no-register",
+    "mcp": "{\"name\":\"hub_init\",\"arguments\":{\"hub_path\":\"../team-rules\",\"name\":\"team-rules\",\"commit\":false,\"register\":false}}"
+  },
+  "hub init <dir>": {
+    "harnessPrompt": "After I confirm the destination, initialize a local Rulebook hub named team-rules in ../team-rules. Leave its starter files uncommitted and skip global registration.",
+    "command": "node scripts/rulebook.mjs hub init ../team-rules --name team-rules --no-commit --no-register",
+    "mcp": "{\"name\":\"hub_init\",\"arguments\":{\"hub_path\":\"../team-rules\",\"name\":\"team-rules\",\"commit\":false,\"register\":false}}"
+  },
+  "hub init <dir> ... / hub export-personal [<dir> | --remote <uri>] [--transport <id>]": {
+    "harnessPrompt": "After I confirm the destination, initialize a local Rulebook hub named team-rules in ../team-rules. Leave its starter files uncommitted and skip global registration.",
+    "command": "node scripts/rulebook.mjs hub init ../team-rules --name team-rules --no-commit --no-register",
+    "mcp": "{\"name\":\"hub_init\",\"arguments\":{\"hub_path\":\"../team-rules\",\"name\":\"team-rules\",\"commit\":false,\"register\":false}}"
+  },
+  "hub export-personal <dir>": {
+    "harnessPrompt": "Preview exporting my global Rulebook rules and policies to ../personal-rules. Keep my global setup unlinked and leave the files untouched.",
+    "command": "node scripts/rulebook.mjs hub export-personal ../personal-rules --no-link-global --dry-run",
+    "mcp": "{\"name\":\"hub_init\",\"arguments\":{\"hub_path\":\"../personal-rules\",\"from_global\":true,\"link_global\":false,\"dry_run\":true}}"
+  },
+  "hub extend": {
+    "harnessPrompt": "After I approve, configure the local hub at ../team-rules to inherit from the baseline hub at ../baseline. Leave the changes uncommitted.",
+    "command": "node scripts/rulebook.mjs hub extend --hub-path ../team-rules --parent baseline --parent-path ../baseline --no-commit",
+    "mcp": "{\"name\":\"hub_extend\",\"arguments\":{\"action\":\"add\",\"hub_path\":\"../team-rules\",\"parent_name\":\"baseline\",\"parent_path\":\"../baseline\",\"commit\":false}}"
+  },
+  "hub extend --parent <p>": {
+    "harnessPrompt": "After I approve, configure the local hub at ../team-rules to inherit from the baseline hub at ../baseline. Leave the changes uncommitted.",
+    "command": "node scripts/rulebook.mjs hub extend --hub-path ../team-rules --parent baseline --parent-path ../baseline --no-commit",
+    "mcp": "{\"name\":\"hub_extend\",\"arguments\":{\"action\":\"add\",\"hub_path\":\"../team-rules\",\"parent_name\":\"baseline\",\"parent_path\":\"../baseline\",\"commit\":false}}"
+  },
+  "hub extend --remove": {
+    "harnessPrompt": "After I confirm, remove baseline from the parents of the local hub at ../team-rules. Leave the changes uncommitted.",
+    "command": "node scripts/rulebook.mjs hub extend --hub-path ../team-rules --parent baseline --remove --no-commit",
+    "mcp": "{\"name\":\"hub_extend\",\"arguments\":{\"action\":\"remove\",\"hub_path\":\"../team-rules\",\"parent_name\":\"baseline\",\"commit\":false}}"
+  },
+  "hub extend --parent <p> --remove": {
+    "harnessPrompt": "After I confirm, remove baseline from the parents of the local hub at ../team-rules. Leave the changes uncommitted.",
+    "command": "node scripts/rulebook.mjs hub extend --hub-path ../team-rules --parent baseline --remove --no-commit",
+    "mcp": "{\"name\":\"hub_extend\",\"arguments\":{\"action\":\"remove\",\"hub_path\":\"../team-rules\",\"parent_name\":\"baseline\",\"commit\":false}}"
+  },
+  "hub extend --required-packs <a,b>": {
+    "harnessPrompt": "Show the current required packs for ../team-rules. After I approve, set base as the only required pack and leave the change uncommitted.",
+    "command": "node scripts/rulebook.mjs hub extend --hub-path ../team-rules --required-packs base --no-commit",
+    "mcp": "{\"name\":\"hub_extend\",\"arguments\":{\"action\":\"set-required-packs\",\"hub_path\":\"../team-rules\",\"required_packs\":[\"base\"],\"commit\":false}}"
+  },
+  "hub list / hub transports / hub register [--name <n>] [--hub-path <dir>] [--remote <uri>] [--transport <id>] [--set-default] / hub unregister <name>": {
+    "harnessPrompt": "List the hubs registered with Rulebook and identify the default hub.",
+    "command": "node scripts/rulebook.mjs hub list",
+    "mcp": "{\"name\":\"hub_register\",\"arguments\":{\"action\":\"list\"}}"
+  },
+  "hub register": {
+    "harnessPrompt": "After I approve, register the local hub at ../team-rules under the name team-rules in my Rulebook configuration.",
+    "command": "node scripts/rulebook.mjs hub register --name team-rules --hub-path ../team-rules",
+    "mcp": "{\"name\":\"hub_register\",\"arguments\":{\"action\":\"register\",\"name\":\"team-rules\",\"hub_path\":\"../team-rules\"}}"
+  },
+  "hub unregister": {
+    "harnessPrompt": "After I confirm, remove team-rules from my Rulebook hub registry. Leave the local hub files in place.",
+    "command": "node scripts/rulebook.mjs hub unregister team-rules",
+    "mcp": "{\"name\":\"hub_register\",\"arguments\":{\"action\":\"unregister\",\"name\":\"team-rules\"}}"
+  },
+  "hub browse / hub search <query> / hub read <rule-path>": {
+    "harnessPrompt": "Show the catalog of packs and rules in the registered team-rules hub.",
+    "command": "node scripts/rulebook.mjs hub browse --hub team-rules",
+    "mcp": "{\"name\":\"hub_browse\",\"arguments\":{\"action\":\"catalog\",\"hub_name\":\"team-rules\"}}"
+  },
+  "hub browse / hub search <query> / hub read <rule-path> (each accepts [--hub <n>] [--hub-path <dir>] [--remote <uri>] [--transport <id>] [--ref <ref>] [--fetch])": {
+    "harnessPrompt": "Show the catalog of packs and rules in the registered team-rules hub.",
+    "command": "node scripts/rulebook.mjs hub browse --hub team-rules",
+    "mcp": "{\"name\":\"hub_browse\",\"arguments\":{\"action\":\"catalog\",\"hub_name\":\"team-rules\"}}"
+  },
+  "hub search": {
+    "harnessPrompt": "Find rules matching “baseline” in the registered team-rules hub. Show their paths and descriptions.",
+    "command": "node scripts/rulebook.mjs hub search baseline --hub team-rules",
+    "mcp": "{\"name\":\"hub_browse\",\"arguments\":{\"action\":\"search\",\"hub_name\":\"team-rules\",\"query\":\"baseline\"}}"
+  },
+  "hub read": {
+    "harnessPrompt": "Read global/core.md from the registered team-rules hub and show its metadata and contents.",
+    "command": "node scripts/rulebook.mjs hub read global/core.md --hub team-rules",
+    "mcp": "{\"name\":\"hub_browse\",\"arguments\":{\"action\":\"read\",\"hub_name\":\"team-rules\",\"rule_path\":\"global/core.md\"}}"
+  },
+  "hub store": {
+    "harnessPrompt": "Preview adding this project’s review-tests rule to the base pack in ../team-rules as workflows/review-tests. Leave the project and hub files unchanged.",
+    "command": "node scripts/rulebook.mjs hub store workflows/review-tests --hub-path ../team-rules --from-repo-rule review-tests --pack base --dry-run",
+    "mcp": "{\"name\":\"hub_store\",\"arguments\":{\"hub_path\":\"../team-rules\",\"name\":\"workflows/review-tests\",\"from_repo_rule\":\"review-tests\",\"pack\":\"base\",\"dry_run\":true}}"
+  },
+  "hub store [<name>] [--remote <uri>] ... / hub store-policy [<policy.json>] [--remote <uri>] [--from-policy <id>] [--global] [--pack <p>] [--locked]": {
+    "harnessPrompt": "Preview adding this project’s review-tests rule to the base pack in ../team-rules as workflows/review-tests. Leave the project and hub files unchanged.",
+    "command": "node scripts/rulebook.mjs hub store workflows/review-tests --hub-path ../team-rules --from-repo-rule review-tests --pack base --dry-run",
+    "mcp": "{\"name\":\"hub_store\",\"arguments\":{\"hub_path\":\"../team-rules\",\"name\":\"workflows/review-tests\",\"from_repo_rule\":\"review-tests\",\"pack\":\"base\",\"dry_run\":true}}"
+  },
+  "hub subscribe [--global | --repo <dir>] [--hub <n>] [--hub-path <dir>] [--remote <uri>] [--transport <id>] [--packs a,b] [--include <r>...] [--exclude <r>...] [--ref <ref>] [--replace] [--before <h> | --after <h> | --position <n>] [--no-pull] [--force] [--fetch] / hub unsubscribe <name> / hub reorder <h1,h2,...>": {
+    "harnessPrompt": "After I confirm, subscribe this repository to the base pack from the registered team-rules hub. Save the subscription and defer pulling rules.",
+    "command": "node scripts/rulebook.mjs hub subscribe --repo . --hub team-rules --packs base --no-pull",
+    "mcp": "{\"name\":\"hub_subscribe\",\"arguments\":{\"action\":\"subscribe\",\"scope\":\"project\",\"repo_path\":\".\",\"hub_name\":\"team-rules\",\"packs\":[\"base\"],\"pull\":false}}"
+  },
+  "hub unsubscribe": {
+    "harnessPrompt": "After I confirm, unsubscribe this project from team-rules. Defer pulling changes from the remaining hubs.",
+    "command": "node scripts/rulebook.mjs hub unsubscribe team-rules --repo . --no-pull",
+    "mcp": "{\"name\":\"hub_subscribe\",\"arguments\":{\"action\":\"unsubscribe\",\"scope\":\"project\",\"repo_path\":\".\",\"hub_name\":\"team-rules\",\"pull\":false}}"
+  },
+  "hub reorder": {
+    "harnessPrompt": "After I approve, order this project’s subscriptions with baseline first and team-rules second. Defer pulling rules.",
+    "command": "node scripts/rulebook.mjs hub reorder baseline,team-rules --repo . --no-pull",
+    "mcp": "{\"name\":\"hub_subscribe\",\"arguments\":{\"action\":\"reorder\",\"scope\":\"project\",\"repo_path\":\".\",\"order\":[\"baseline\",\"team-rules\"],\"pull\":false}}"
+  },
+  "hub sync": {
+    "harnessPrompt": "After I approve, sync this project’s subscribed Rulebook hubs and refresh its generated instructions. Report local conflicts instead of forcing changes.",
+    "command": "node scripts/rulebook.mjs hub sync --repo .",
+    "mcp": "{\"name\":\"hub_sync\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "hub sync|check": {
+    "harnessPrompt": "After I approve, sync this project’s subscribed Rulebook hubs and refresh its generated instructions. Report local conflicts instead of forcing changes.",
+    "command": "node scripts/rulebook.mjs hub sync --repo .",
+    "mcp": "{\"name\":\"hub_sync\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "hub sync|check [--global | --repo <dir>] [--check] [--fetch] [--force] / hub push [--hub <n>] [--dry-run]": {
+    "harnessPrompt": "After I approve, sync this project’s subscribed Rulebook hubs and refresh its generated instructions. Report local conflicts instead of forcing changes.",
+    "command": "node scripts/rulebook.mjs hub sync --repo .",
+    "mcp": "{\"name\":\"hub_sync\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\"}}"
+  },
+  "hub check": {
+    "harnessPrompt": "Check whether this repository’s hub rules and lockfile match its subscriptions. Report any drift without applying updates.",
+    "command": "node scripts/rulebook.mjs hub check --repo .",
+    "mcp": "{\"name\":\"hub_sync\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"check\":true}}"
+  },
+  "hub sync --check": {
+    "harnessPrompt": "Check this project’s local Rulebook hub copies for drift without synchronizing changes.",
+    "command": "node scripts/rulebook.mjs hub sync --check --repo .",
+    "mcp": "{\"name\":\"hub_sync\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"check\":true}}"
+  },
+  "hub push": {
+    "harnessPrompt": "Preview pushing the committed changes in the registered team-rules hub to its configured remote. Leave the remote unchanged.",
+    "command": "node scripts/rulebook.mjs hub push --hub team-rules --dry-run",
+    "mcp": "{\"name\":\"hub_sync\",\"arguments\":{\"hub_name\":\"team-rules\",\"push\":true,\"dry_run\":true}}"
+  },
+  "dashboard": {
+    "harnessPrompt": "Open the Rulebook Network Dashboard in my browser on the Hubs tab so I can review the registered hubs.",
+    "command": "node scripts/rulebook.mjs dashboard --tab hubs",
+    "mcp": "{\"name\":\"rulebook_open_dashboard\",\"arguments\":{\"tab\":\"hubs\",\"open_browser\":true}}"
+  },
+  "*(SEP-1865 app-only)*": {
+    "harnessPrompt": "In the embedded Rulebook dashboard, use the app-only watcher to check for changes since revision rev-a1b2c3d4e5f6. Wait up to ten seconds for an updated snapshot.",
+    "mcp": "{\"name\":\"rulebook_dashboard_watch\",\"arguments\":{\"since_revision\":\"rev-a1b2c3d4e5f6\",\"timeout_ms\":10000}}"
+  },
+  "(SEP-1865 app-only)": {
+    "harnessPrompt": "In the embedded Rulebook dashboard, use the app-only watcher to check for changes since revision rev-a1b2c3d4e5f6. Wait up to ten seconds for an updated snapshot.",
+    "mcp": "{\"name\":\"rulebook_dashboard_watch\",\"arguments\":{\"since_revision\":\"rev-a1b2c3d4e5f6\",\"timeout_ms\":10000}}"
+  },
+  "optimize apply": {
+    "harnessPrompt": "Preview the low-risk Rulebook fixes available for this repository. Show which actions would run and leave all files unchanged.",
+    "command": "node scripts/rulebook.mjs optimize apply --repo . --safe-only --dry-run",
+    "mcp": "{\"name\":\"optimize_apply\",\"arguments\":{\"repos\":[\".\"],\"safe_only\":true,\"dry_run\":true}}"
+  },
+  "/rb-optimize": {
+    "harnessPrompt": "Review this workspace, my global Rulebook installation and registered hubs. Suggest improvements to rules, storage, hubs and policies without applying changes.",
+    "command": "node scripts/rulebook.mjs optimize",
+    "mcp": "{\"name\":\"optimize\",\"arguments\":{}}",
+    "inline": true
+  },
+  "claude plugin test": "Run Claude Code’s plugin tests for this plugin.",
+  "codex execpolicy check": {
+    "harnessPrompt": "Check whether my Codex rules allow git status without running the command.",
+    "command": "codex execpolicy check --rules \"<rules-file>\" -- git status"
+  }
+}
