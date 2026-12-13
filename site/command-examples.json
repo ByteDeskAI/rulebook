@@ -1,4 +1,10 @@
 {
+  "node .rules/sync.mjs": "Regenerate the enabled harness instructions using this repository’s rules and configured Claude import location.",
+  "rulebook absorb": {
+    "harnessPrompt": "Preview how Rulebook would reconcile edits to this repository’s harness files. Report conflicts without writing changes.",
+    "command": "rulebook absorb --repo . --dry-run",
+    "mcp": "{\"name\":\"rules_absorb\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"dry_run\":true}}"
+  },
   "node scripts/rulebook.mjs init --embed-sync": "Initialize Rulebook in this repository and include a standalone script for synchronizing rules.",
   "rules_init(embed_sync: true)": "Initialize Rulebook in this repository and include a standalone script for synchronizing rules.",
   "init --embed-sync": "Initialize Rulebook in this repository and include a standalone script for synchronizing rules.",
