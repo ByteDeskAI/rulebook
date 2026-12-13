@@ -1198,5 +1198,16 @@
     "harnessPrompt": "Preview the low-risk Rulebook fixes available for this repository. Show which actions would run and leave all files unchanged.",
     "command": "node scripts/rulebook.mjs optimize apply --repo . --safe-only --dry-run",
     "mcp": "{\"name\":\"optimize_apply\",\"arguments\":{\"repos\":[\".\"],\"safe_only\":true,\"dry_run\":true}}"
+  },
+  "/rb-optimize": {
+    "harnessPrompt": "Review this workspace, my global Rulebook installation and registered hubs. Suggest improvements to rules, storage, hubs and policies without applying changes.",
+    "command": "node scripts/rulebook.mjs optimize",
+    "mcp": "{\"name\":\"optimize\",\"arguments\":{}}",
+    "inline": true
+  },
+  "claude plugin test": "Run Claude Code’s plugin tests for this plugin.",
+  "codex execpolicy check": {
+    "harnessPrompt": "Check whether my Codex rules allow git status without running the command.",
+    "command": "codex execpolicy check --rules \"<rules-file>\" -- git status"
   }
 }
