@@ -15,7 +15,7 @@
       "label": "Claude Code",
       "harnessPrompt": "Install Rulebook in Claude Code from Helms-AI/marketplace.",
       "command": "/plugin install rulebook --marketplace Helms-AI/marketplace",
-      "note": "Restart Claude Code after install (or run claude --plugin-dir <path> for zero-install local dev)."
+      "note": "Restart Claude Code after installation. To try a local copy first, ask, “Start Claude Code with Rulebook from this folder for this session only.”"
     },
     {
       "id": "codex",
