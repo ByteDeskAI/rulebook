@@ -5,9 +5,9 @@ description: Authoritative specification for .rules/*.md YAML frontmatter, .rule
 status: stable
 tags: [schema, frontmatter, config, globs, specification]
 generated:
-  by: rulebook/0.10.0
-  at: "2026-12-14T02:52:00Z"
-stale_after: "2027-06-12T02:52:00Z"
+  by: rulebook/0.11.0
+  at: "2026-12-14T03:00:38.806Z"
+stale_after: "2027-06-12T03:00:38.806Z"
 ---
 
 # Canonical Schema & Frontmatter

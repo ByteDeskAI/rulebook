@@ -65,6 +65,6 @@ Use this index before creating, updating, or migrating rules so every canonical 
 
 ## Provider Reference Catalog
 
-- **Claude Code**: `rules-discovery`, `modular-rules`, `imports-and-symlinks`, `budgets-and-auditing`, `plugins`
+- **Claude Code**: `rules-discovery`, `modular-rules`, `imports-and-symlinks`, `budgets-and-auditing`, `plugins`, `worktrees`
 - **OpenAI Codex**: `agents-md`, `modular-and-skills`, `execpolicy-rules`, `budgets-and-limits`, `plugins`
 - **Google Antigravity**: `rules-discovery`, `modular-rules`, `manifests-and-includes`, `budgets-and-limits`, `plugins`

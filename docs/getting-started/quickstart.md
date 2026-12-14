@@ -5,9 +5,9 @@ description: Install Rulebook in Claude Code, OpenAI Codex, or Google Antigravit
 status: stable
 tags: [quickstart, install, init, sync, audit]
 generated:
-  by: rulebook/0.10.0
-  at: "2026-12-13T23:15:26Z"
-stale_after: "2027-06-11T23:15:26Z"
+  by: rulebook/0.11.0
+  at: "2026-12-14T03:00:38.806Z"
+stale_after: "2027-06-12T03:00:38.806Z"
 ---
 
 # Quickstart
@@ -119,4 +119,4 @@ Commit `.rules/` together with the generated projections for your enabled harnes
 
 - [Rulebook Overview](overview.md) — Architecture and cross-harness projection matrix
 - [Projections, Budgets & CI](../workflows/projections-and-ci.md) — Harness limits, `managed-section` mode, and pre-commit/CI gates
-- [CLI & MCP Reference](../reference/cli-and-mcp.md) — Complete catalog of all 22 MCP tools, 16 resources, and CLI commands
+- [CLI & MCP Reference](../reference/cli-and-mcp.md) — Complete catalog of all 37 MCP tools, 18 resources, and CLI commands

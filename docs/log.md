@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+- [Version 0.11.0](index.md) — Require explicit project enrollment, audit locked invariants and check Git worktree destinations in supported hooks. Preview adoption through the Worktrees adapter.
+
 - Documented [project enrollment and locked invariants](reference/canonical-schema.md#project-enrollment), [worktree hooks and explicit adoption](reference/cli-and-mcp.md#worktree-enforcement), and [automatic startup](workflows/global-and-migration.md#automatic-bootstrap).
 
 - [Version 0.10.0](index.md) — Extend Rulebook through typed harness adapters and optimizer strategies. Recover interrupted writes, preserve scoped overrides, and stream paginated hub snapshots. CI now requires over 95% on each runtime coverage metric.

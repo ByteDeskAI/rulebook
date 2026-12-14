@@ -1,5 +1,9 @@
 # Rulebook changelog
 
+## 0.11.0 (2026-12-13)
+
+- Require explicit project enrollment, audit locked invariants and check Git worktree destinations in supported hooks. Preview adoption through the Worktrees adapter.
+
 ## 0.10.0 (2026-12-13)
 
 - Extend Rulebook through typed harness adapters and optimizer strategies. Recover interrupted writes, preserve scoped overrides, and stream paginated hub snapshots. CI now requires over 95% on each runtime coverage metric.

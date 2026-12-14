@@ -1,7 +1,7 @@
 {
   "spiVersion": "0.2",
   "plugin": "rulebook",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "provides": [
     {
       "contract": "policy-guard@1",
@@ -57,7 +57,13 @@
       "contractRange": "^1.0.0",
       "cardinality": "singleton",
       "required": false,
-      "requiredFeatures": ["scan", "create", "preview", "adopt", "remove"],
+      "requiredFeatures": [
+        "scan",
+        "create",
+        "preview",
+        "adopt",
+        "remove"
+      ],
       "fallback": "shell-guard-only"
     },
     {

@@ -1,7 +1,7 @@
 {
   "name": "rulebook",
   "displayName": "Rulebook",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "headline": "Write your rules once",
   "summary": "Use the same project and global rules in Claude Code, OpenAI Codex, Google Antigravity, Cursor, GitHub Copilot and Windsurf. Project automation requires explicit initialization. Audit locked worktree paths and check Git destinations in supported hooks.",
   "marketplace": "Helms-AI/marketplace",
@@ -112,6 +112,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "0.11.0",
+      "date": "2026-12-13",
+      "summary": "Require explicit project enrollment, audit locked invariants and check Git worktree destinations in supported hooks. Preview adoption through the Worktrees adapter."
+    },
     {
       "version": "0.10.0",
       "date": "2026-12-13",

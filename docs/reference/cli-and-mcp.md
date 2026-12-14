@@ -1,13 +1,13 @@
 ---
 type: Reference
 title: CLI & MCP Reference
-description: Complete catalog of Rulebook's 37 zero-dependency stdio MCP tools, 17 MCP resources (including the SEP-1865 Network Dashboard UI), CLI commands, and environment variables.
+description: Complete catalog of Rulebook's 37 zero-dependency stdio MCP tools, 18 MCP resources (including the SEP-1865 Network Dashboard UI), CLI commands, and environment variables.
 status: stable
 tags: [reference, cli, mcp, tools, resources, dashboard, mcp-apps, sse, env, spi, policies, optimize]
 generated:
-  by: rulebook/0.10.0
-  at: "2026-12-14T02:52:00Z"
-stale_after: "2027-06-12T02:52:00Z"
+  by: rulebook/0.11.0
+  at: "2026-12-14T03:00:38.806Z"
+stale_after: "2027-06-12T03:00:38.806Z"
 ---
 
 # CLI & MCP Reference
@@ -73,13 +73,13 @@ The dashboard reports UTF-8 bytes for planned project `AGENTS.md` content and ac
 | `docs_search` | `docs search <query> [--provider <p>] [--limit <n>]` | Keyword/tag search across all 17 bundled docs (`limit` default `6`, max `20`) |
 | `docs_matrix` | `docs matrix [<topic>]` | Return targeted cross-provider authoring guidance for `always`, `glob`, `on-demand`, `manual`, `monorepo`, `symlinks`, `budgets`, `execpolicy`, `plugins`, `global`, `hub`, or `all` (default). The CLI also accepts `overview` for all topics. |
 
-## Bundled MCP Resources (17)
+## Bundled MCP Resources (18)
 
 Served via `resources/list` and `resources/read`:
 
 - **SEP-1865 MCP App UI (1):** `ui://rulebook/dashboard.html` (`mimeType: text/html;profile=mcp-app`) — Interactive Rulebook Network Dashboard (`assets/dashboard.html`), drawn in the Helms design system. Both `resources/list` and `resources/read` return `_meta.ui` with `prefersBorder: false` and `csp.resourceDomains: ["https://fonts.googleapis.com", "https://fonts.gstatic.com"]`, so the host iframe may load Geist, Geist Mono and Space Grotesk. If the host blocks those origins, the studio falls back to system fonts.
 - **Cross-provider (1):** `rulebook://docs/index`
-- **Claude Code (5):** `rulebook://docs/claude/{rules-discovery,modular-rules,imports-and-symlinks,budgets-and-auditing,plugins}`
+- **Claude Code (6):** `rulebook://docs/claude/{rules-discovery,modular-rules,imports-and-symlinks,budgets-and-auditing,plugins,worktrees}`
 - **OpenAI Codex (5):** `rulebook://docs/codex/{agents-md,modular-and-skills,execpolicy-rules,budgets-and-limits,plugins}`
 - **Google Antigravity (5):** `rulebook://docs/antigravity/{rules-discovery,modular-rules,manifests-and-includes,budgets-and-limits,plugins}`
 
