@@ -1,3 +1,4 @@
+import {saveProjectConfig} from '../lib/config.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -57,6 +58,7 @@ function writeBindings(spiHome, contracts) {
 
 test('policy-guard@1 pipeline falls back cleanly to local rulebook evaluation with zero external providers installed', () => {
   const tmp = makeTmpDir('rb-pg-zero-');
+  saveProjectConfig(tmp,{initialized:true});
   const home = path.join(tmp, 'home');
   const rbHome = path.join(tmp, 'rb-home');
   const spiHome = path.join(tmp, 'spi-home');
@@ -135,6 +137,7 @@ test('policy-guard@1 pipeline falls back cleanly to local rulebook evaluation wi
 
 test('policy-guard@1 pipeline honors bindings.json order, disabled list, SemVer ^1.0.0, fail-fast-deny, and preserves local policy alongside external providers', () => {
   const tmp = makeTmpDir('rb-pg-chain-');
+  saveProjectConfig(tmp,{initialized:true});
   const home = path.join(tmp, 'home');
   const rbHome = path.join(tmp, 'rb-home');
   const spiHome = path.join(tmp, 'spi-home');
@@ -280,6 +283,7 @@ process.stdout.write(JSON.stringify({
 
 test('PreToolUse enforces fail-closed deny on crashing, malformed-JSON, timing-out providers and invalid hook input while session-start/post-tool stay fail-open', () => {
   const tmp = makeTmpDir('rb-pg-failclosed-');
+  saveProjectConfig(tmp,{initialized:true});
   const home = path.join(tmp, 'home');
   const rbHome = path.join(tmp, 'rb-home');
   const spiHome = path.join(tmp, 'spi-home');

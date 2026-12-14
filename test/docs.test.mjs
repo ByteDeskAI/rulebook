@@ -11,7 +11,7 @@ import {
 
 test('all bundled reference docs parse cleanly with complete metadata across all 3 providers', () => {
   const docs = loadReferenceDocs();
-  assert.equal(docs.length, 16);
+  assert.equal(docs.length, 17);
 
   const providers = new Set(docs.map((d) => d.provider));
   assert.deepEqual([...providers].sort(), ['antigravity', 'claude', 'codex', 'cross-provider']);
@@ -28,7 +28,8 @@ test('all bundled reference docs parse cleanly with complete metadata across all
 });
 
 test('listDocs, readDoc, searchDocs, and getCrossProviderMatrix resolve accurately', () => {
-  assert.equal(listDocs({ provider: 'claude' }).length, 5);
+  assert.equal(listDocs({ provider: 'claude' }).length, 6);
+  assert.equal(searchDocs('WorktreeCreate')[0]?.uri, 'rulebook://docs/claude/worktrees');
   assert.equal(listDocs({ provider: 'codex' }).length, 5);
   assert.equal(listDocs({ provider: 'antigravity' }).length, 5);
 

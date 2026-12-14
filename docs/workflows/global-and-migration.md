@@ -5,9 +5,9 @@ description: Manage user-level cross-harness rules under ~/.config/rulebook/ and
 status: stable
 tags: [global, migration, brownfield, cursor, execpolicy]
 generated:
-  by: rulebook/0.10.0
-  at: "2026-12-13T23:15:26Z"
-stale_after: "2027-06-11T23:15:26Z"
+  by: rulebook/0.11.0
+  at: "2026-12-14T03:00:38.806Z"
+stale_after: "2027-06-12T03:00:38.806Z"
 ---
 
 # Global Scope & Brownfield Migration
@@ -122,4 +122,4 @@ node scripts/rulebook.mjs migrate --repo . --apply --remove-legacy
 
 ## Automatic bootstrap
 
-Automatic initialization checks workspace exclusions and the organization of the origin remote. A different remote does not supply a missing origin URL. Existing installations can absorb direct edits in both scopes. A failed optional provider registration does not prevent other providers or the project from initializing.
+Automatic startup only services [enrolled projects](../reference/canonical-schema.md#project-enrollment). Workspace exclusions and origin organization settings can further restrict startup. Explicit setup remains available through `rulebook init`, adoption, migration and manual bootstrap. Session hooks and MCP startup leave other projects alone, even when a global hub is installed. Existing global harness instructions and native permissions remain under the harness’s control.

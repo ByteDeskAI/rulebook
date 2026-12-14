@@ -102,6 +102,17 @@ async function callRulebookMcp(
   return { text, structured, isError: res.isError }
 }
 
+export async function isEnrolled($: Dollar): Promise<boolean> {
+  try {
+    const cwd = await $.session.cwd().catch(() => undefined)
+    if (!cwd) return false
+    const status = await callRulebookMcp($, 'rules_status', {enrollment_only:true,repo_path:cwd})
+    return status.structured?.enabled === true
+  } catch {
+    return false
+  }
+}
+
 function hydrateFromDashboardPayload(raw: Record<string, unknown> | undefined): Omit<
   RulebookPaneState,
   'tab' | 'status' | 'filter' | 'error' | 'lastNotice'

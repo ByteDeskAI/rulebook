@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // Rulebook CLI and stdio MCP server entrypoint (zero external dependencies).
 
+import path from 'node:path';
+import {commandContext} from '../lib/invariants.mjs';
+import {worktreeRequest,claudeWorktreeSettings} from '../lib/worktree-provider.mjs';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { simulateRules, inspectImpact } from '../lib/analysis.mjs';
@@ -139,6 +142,7 @@ function usage() {
       '  rulebook policy list|upsert|remove|import|check [--global | --repo <dir>] ...',
       '  rulebook explain [--global | --repo <dir>] [--rule <filter>]',
       '  rulebook config migrate [--global | --repo <dir>] [--apply]',
+      '  rulebook worktree scan | claude-settings | adopt --file <checkout> --name <task-description> [--apply] [--repo <dir>]',
       '  rulebook init [--global | --repo <dir>] [--harnesses claude,codex,antigravity] [--agents-md-mode generated|managed-section] [--embed-sync] [--dry-run] [--force]',
       '  rulebook sync [--global | --repo <dir>] [--check] [--force]',
       '  rulebook check [--global | --repo <dir>]',
@@ -615,6 +619,16 @@ async function main() {
   const isGlobal = Boolean(flags.global);
   const repoRoot = flags.repo ? resolveRepoRoot(flags.repo) : resolveRepoRoot(process.cwd());
 
+  if (cmd === 'worktree') {
+    const action = positionals[0] ?? 'scan';
+    if (action === 'claude-settings') return printJson(claudeWorktreeSettings(repoRoot),true);
+    if (action !== 'scan' && action !== 'adopt') throw new Error('Expected scan, adopt or claude-settings');
+    if (action === 'adopt' && (!flags.name || !flags.file?.[0])) throw new Error('Adoption requires --file and --name');
+    const result = worktreeRequest({root:repoRoot,op:action==='scan'?'scan':flags.apply?'adopt':'preview',
+      ...(flags.name?{name:flags.name}:{}),...(flags.file?.[0]?{source:path.resolve(flags.file[0])}:{})});
+    return printJson(result,result.ok);
+  }
+
   if (cmd === 'simulate') {
     if (flags.harness?.length !== 1 || typeof flags.harness[0] !== 'string') throw new Error('Specify exactly one --harness');
     const result = await simulateRules(isGlobal ? null : repoRoot, {
@@ -916,7 +930,7 @@ async function main() {
       }
       const cmdStr = flags.command || positionals.slice(1).join(' ');
       if (!cmdStr) throw new Error('Usage: rulebook policy check -- <command> | --url <url>');
-      printJson({ ok: true, kind: 'command', ...evaluateCommandAgainstPolicies(cmdStr, loaded.policies) }, true);
+      printJson({ ok: true, kind: 'command', ...evaluateCommandAgainstPolicies(cmdStr, loaded.policies,commandContext(targetRepo,targetRepo ?? process.cwd(),null)) }, true);
       return;
     }
     if (sub === 'remove') {

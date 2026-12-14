@@ -13,6 +13,7 @@ import {
   clip,
   errorMessage,
   readPaneState,
+  isEnrolled,
   refreshNetwork,
   renderAsciiProgressBar,
   runApplyQuickWins,
@@ -68,7 +69,7 @@ export const register: Register = on => {
       name: 'rb-dashboard',
       description: 'Open the Rulebook topology in the browser',
     })
-    $.clock.after(0, () => {
+    if (await isEnrolled($)) $.clock.after(0, () => {
       void refreshNetwork($).catch(() => undefined)
     })
     return next(e)
@@ -131,6 +132,7 @@ export const register: Register = on => {
 
   // Deterministic policy & --no-verify guard on Bash commands + automatic post-edit/sync refresh
   on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
+    if (!(await isEnrolled($))) return next(e)
     const st = await readPaneState($)
     const check = checkBashRulebookGuard(e.command, st.deniedCommandPrefixes)
     if (!check.allowed && check.denyReason) {
@@ -155,7 +157,7 @@ export const register: Register = on => {
 
   on('tool.call', { tool: 'Write' }, async ($, e, next) => {
     const result = await next(e)
-    if (isRulebookUiPath(e.file_path)) {
+    if (isRulebookUiPath(e.file_path) && await isEnrolled($)) {
       await refreshNetwork($).catch(() => undefined)
     }
     return result
@@ -163,7 +165,7 @@ export const register: Register = on => {
 
   on('tool.call', { tool: 'Edit' }, async ($, e, next) => {
     const result = await next(e)
-    if (isRulebookUiPath(e.file_path)) {
+    if (isRulebookUiPath(e.file_path) && await isEnrolled($)) {
       await refreshNetwork($).catch(() => undefined)
     }
     return result

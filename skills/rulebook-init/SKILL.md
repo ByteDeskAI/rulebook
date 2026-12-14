@@ -24,7 +24,7 @@ Set up canonical cross-harness rules for Claude Code, OpenAI Codex, and Google A
    - **Optional embedded CI script** (project scope): embed `.rules/sync.mjs` (`embed_sync: true`) for CI (`node .rules/sync.mjs --check`) or plugin-less teammates?
 
 3. **Initialize (and migrate / subscribe if chosen)**:
-   - **Idempotent Bootstrap & Auto-Adopt (`rules_bootstrap` / `rules_adopt`):** For fastest brownfield or global setup across all 6 detected harnesses (Claude, Codex, Antigravity, Cursor, Copilot, Windsurf) plus `.codex/rules/*.rules` policies with automatic timestamped backups and Harness SPI subscription/policy-guard wiring, run `rules_adopt(dry_run: true)` to preview and `rules_bootstrap(scope)` to apply idempotently.
+   - **Explicit Bootstrap & Adoption (`rules_bootstrap` / `rules_adopt`):** Only enroll projects the user chooses. For brownfield or global setup across all 6 detected harnesses (Claude, Codex, Antigravity, Cursor, Copilot, Windsurf) plus `.codex/rules/*.rules` policies with automatic timestamped backups and Harness SPI subscription/policy-guard wiring, run `rules_adopt(dry_run: true)` to preview and `rules_bootstrap(scope)` to apply idempotently.
    - Global scope: call `rules_init(scope: "global", harnesses, agents_md_mode: "managed-section")` or `rules_bootstrap(scope: "global")`.
    - Project greenfield: call `rules_init(scope: "project", harnesses, agents_md_mode, embed_sync)`.
    - Project brownfield import: call `rules_migrate(dry_run: false, harnesses)` (plus `rules_init(embed_sync: true)` if requested).

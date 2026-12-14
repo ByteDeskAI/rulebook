@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {mkdtempSync,mkdirSync,rmSync,writeFileSync} from 'node:fs';
 import {evaluateGuardRequest} from '../lib/guard-provider.mjs';
 import {upsertPolicy} from '../lib/policy.mjs';
-import {policiesDir} from '../lib/config.mjs';
+import {policiesDir,saveProjectConfig} from '../lib/config.mjs';
 
 test('guard decodes the envelope before operation arguments and correlates each error',()=>{
   for(const [raw,code,id] of [
@@ -40,6 +40,12 @@ test('guard applies workspace policies and reports invalid policy files',t=>{
     const reply=evaluateGuardRequest(JSON.stringify(item),env);
     assert.ok(reply.ok && 'decision' in reply.result && reply.result.decision==='allow');
   }
+  const inactive={id:'req',ok:true,result:{decision:'allow',reason:'Rulebook is inactive here.',
+    ruleId:'rulebook-inactive',provider:'rulebook-execpolicy',failClosed:true}};
+  for (const item of cases) {
+    assert.deepEqual(evaluateGuardRequest(JSON.stringify({...item,context:{workspace:repoRoot}}),env),inactive);
+  }
+  saveProjectConfig(repoRoot,{initialized:true});
   assert.ok(upsertPolicy({repoRoot,env,id:'review',rules:[
     {kind:'command',pattern:['git','status'],decision:'prompt',justification:'Check first'},
     {kind:'network',host:'example.com',decision:'deny'},
@@ -73,6 +79,7 @@ test('guard returns exact default verdicts and selects the reason for the strong
   ] as const){
     assert.deepEqual(call(op,params),{id:'trace',ok:true,result:{...base,decision:'allow',reason,ruleId}});
   }
+  saveProjectConfig(root,{initialized:true});
   assert.ok(upsertPolicy({repoRoot:root,env,id:'review',rules:[
     {kind:'command',pattern:['git'],decision:'allow',justification:'First'},
     {kind:'command',pattern:['git','status'],decision:'prompt',justification:'Check first'},

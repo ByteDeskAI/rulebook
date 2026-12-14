@@ -31,6 +31,8 @@ interface BudgetSummary {
   };
 }
 export interface Explanation extends Omit<Resolution,'validRules'> {
+  worktreeCapabilities:import('./worktree-provider-contracts.mjs').WorktreeCapability[];
+  invariants:import('./compiler-contracts.mjs').Invariant[];
   ok:boolean;
   scope:Scope;
   repoRoot?:string;
@@ -64,6 +66,7 @@ interface GlobalStatus extends CommonStatus {
   rootFileMode:string;
 }
 interface ProjectStatus extends CommonStatus {
+  enabled:boolean;
   repoRoot:string;
   pluginVersion:string|null;
   harnesses:string[];

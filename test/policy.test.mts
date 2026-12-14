@@ -1,3 +1,4 @@
+import {saveProjectConfig} from '../lib/config.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -79,6 +80,7 @@ test('policy storage, override checks and projection planning preserve valid sib
   const repoRoot = fs.mkdtempSync(join(tmpdir(),'rb-policy-'));
   t.after(()=>fs.rmSync(repoRoot,{recursive:true,force:true}));
   assert.throws(()=>loadCanonicalPolicies(),/directory/);
+  saveProjectConfig(repoRoot,{initialized:true});
   const request = {...sample,repoRoot,rules:[...sample.rules,...sample.rules]};
   const created = upsertPolicy(request);
   assert.ok(created.ok && created.autoOptimized?.length);

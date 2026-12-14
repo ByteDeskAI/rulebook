@@ -1,3 +1,4 @@
+import {saveProjectConfig} from '../lib/config.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -120,6 +121,7 @@ printf '{"spi":"0.1","id":"1","ok":true,"provider":"bash-custom","result":{"dete
 
 test('Rulebook policy-guard@1 SPI exec provider evaluates commands, networks, and UNSUPPORTED_OP cleanly', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rb-spi-guard-'));
+  saveProjectConfig(tmp,{initialized:true});
   const rbHome = path.join(tmp, 'rb-home');
   const spiHome = path.join(tmp, 'spi-home');
   const env = { ...process.env, HOME: tmp, RULEBOOK_HOME: rbHome, HARNESS_SPI_HOME: spiHome };

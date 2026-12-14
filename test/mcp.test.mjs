@@ -133,7 +133,8 @@ test('MCP stdio server serves initialize, resources, docs_* tools, and full rule
     assert.equal(JSON.parse(byId.get(14).result.content[0].text).harness, 'codex');
     assert.deepEqual(JSON.parse(byId.get(15).result.content[0].text).workspaces, []);
     assert.equal(byId.get(1).result.serverInfo.name, 'rulebook');
-    assert.equal(byId.get(2).result.resources.length, 17);
+    assert.equal(byId.get(2).result.resources.length, 18);
+    assert.ok(byId.get(2).result.resources.some(r=>r.uri==='rulebook://docs/claude/worktrees'));
     assert.match(byId.get(3).result.contents[0].text, /trigger: glob/);
     assert.equal(byId.get(4).result.tools.length, 37);
     const toolNames = new Set(byId.get(4).result.tools.map((t) => t.name));

@@ -5,9 +5,9 @@ description: Authoritative specification for .rules/*.md YAML frontmatter, .rule
 status: stable
 tags: [schema, frontmatter, config, globs, specification]
 generated:
-  by: rulebook/0.10.0
-  at: "2026-12-13T23:15:26Z"
-stale_after: "2027-06-11T23:15:26Z"
+  by: rulebook/0.11.0
+  at: "2026-12-14T03:00:38.806Z"
+stale_after: "2027-06-12T03:00:38.806Z"
 ---
 
 # Canonical Schema & Frontmatter
@@ -20,9 +20,25 @@ Project `AGENTS.md` is shared by enabled Claude, Codex and Antigravity readers. 
 
 Managed sections preserve text outside their markers. Repair incomplete or repeated markers before syncing. Removing the last managed Copilot rule retains surrounding notes. Synchronized rule edits and removals check the proposed rule set and projection conflicts before writing. With `--no-sync`, you are responsible for checking the complete set after editing.
 
+## Project enrollment
+
+Automatic actions require an ordinary, local `.rules/config.json` in an ordinary `.rules` directory. Use `rulebook init` or explicit adoption for a new project. The file must pass v3 validation and explicitly set `initialized: true`. A local `.rulebookignore`, `enabled: false`, a missing or unreadable file, or a disabled harness prevents activation. A nested Git repository or linked checkout needs its own configuration. Global preferences, native instruction files, a parent checkout and registry entries cannot enroll a project.
+
+## Locked worktree paths
+
+```yaml
+---
+mode: always
+locked: true
+invariants: { worktree.root: "~/.worktrees/{repo}/{task}-{desc}" }
+---
+```
+
+The equivalent list is `invariants: ["worktree.root=~/.worktrees/{repo}/{task}-{desc}"]`. Repeated keys and empty values are invalid. The shared hub prefixes the map line with `# rulebook:v1 ` so an older embedded compiler reads it as a comment. Refresh Rulebook and its embedded compiler to check that declaration. A path lock applies to the main checkout’s repository name and a lowercase hyphenated task slug. See [worktree enforcement](cli-and-mcp.md#worktree-enforcement).
+
 ## Canonical Rule Frontmatter (`lib/frontmatter.mjs`)
 
-Parsing returns a Markdown document with unvalidated YAML fields and line diagnostics. Check both the parser errors and the canonical validation result before using the fields as rule metadata. Rulebook enforces a strict allowlist of 17 YAML frontmatter keys (`ALLOWED_RULE_KEYS`). Unknown keys fail validation and block `sync`.
+Parsing returns a Markdown document with unvalidated YAML fields and line diagnostics. Check both the parser errors and the canonical validation result before using the fields as rule metadata. Rulebook enforces a strict allowlist of 18 YAML frontmatter keys (`ALLOWED_RULE_KEYS`). Unknown keys fail validation and block `sync`.
 
 | Key | Type | Required | Constraints & Behavior |
 | :--- | :--- | :--- | :--- |
@@ -33,6 +49,7 @@ Parsing returns a Markdown document with unvalidated YAML fields and line diagno
 | `harnesses` | `string[]` | Optional | Non-empty subset of `["claude", "codex", "antigravity", "cursor", "copilot", "windsurf"]`; defaults to all enabled harnesses in config |
 | `priority` | `integer` | Optional | Sort order for `mode: always` rules in `AGENTS.md` (default `50`, ascending; tie-broken alphabetically by `relPath`) |
 | `overrides` | `string` | Optional | Target hub rule replaced by this higher-precedence rule: `"hub/<hub>/<relPath>"` (repo local or later hub) or `"<parent-hub>/<relPath>"` (child hub shorthand) |
+| `invariants` | flat map or string list | Optional | Always rules can assign quoted values to dotted keys. A locked assignment conflicts with another value in the same harness scope. |
 | `locked` | `boolean` | Optional | Policy lock (default `false`); blocks downstream child hubs and repositories from excluding (`locked_rule_excluded`), overriding (`locked_rule_override_attempt`), or locally modifying (`locked_rule_tampered`) the rule |
 
 ### Lifecycle and relationships

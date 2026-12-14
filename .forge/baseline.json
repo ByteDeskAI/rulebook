@@ -4,47 +4,47 @@
     {
       "path": ".claude-plugin/plugin.json",
       "owner": "shared",
-      "sha256": "afb6638060fd3ec199c95d36ed0b70105482ba5bd43f4cc1100c9800dcbdec84"
+      "sha256": "5853cdd62c8bdeff4002db3cdfeaefdb9a04bfe75b229c6618674d9a13ae611d"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "owner": "shared",
-      "sha256": "20dce9099eb335318d1df64f08ee056f85ef925680fbbb1ac75dec36fa97851d"
+      "sha256": "b228434212897ebeb3efd82cb18d35288506d55014a2ca09d76cc82fe23f9cbe"
     },
     {
       "path": ".antigravity-plugin/plugin.json",
       "owner": "shared",
-      "sha256": "b5e7a58a0570129573d6100aee15f8776ced09f4b70c0ab1035fb116439728df"
+      "sha256": "41ab13b6b08da63bec4deb2eadfcc95b9e92645ec0d5ab1881fbb9bc664f1462"
     },
     {
       "path": ".cursor-plugin/plugin.json",
       "owner": "shared",
-      "sha256": "b8078e18f9afe8d93db4aec25e6d1f9652ecd3f441a6dfd7a5a52668e8699709"
+      "sha256": "72567de4648d7d5b49807b2f6a3bbf66b9361330dc5cb35b395867f1ac5b4351"
     },
     {
       "path": "capabilities.json",
       "owner": "shared",
-      "sha256": "3d45aa9c9e15c0a0517d086cca545e0a2b1a2b6e99f71d795be2323c8780bc2c"
+      "sha256": "598caa51ce722271dcca6bd1ccd206bb45b747a76e353fa5f31c84048f1543d1"
     },
     {
       "path": "package.json",
       "owner": "shared",
-      "sha256": "bb32e7ad5ed565ce49c3137e99d266507fdf5b277960548e392a6eb1c5a36d2b"
+      "sha256": "0da076598b02308c3d8860a3362847cc08b3b18fc683e2ed03ef2936c59a6ac0"
     },
     {
       "path": "site/package.json",
       "owner": "shared",
-      "sha256": "dc43e0d0a9be6359ad0a33c2a3a12365e5ec5a3d220bd67dc497236f4b82da6c"
+      "sha256": "cc61d3e28282e92845ed07d5d99bae28eeb1cccdbf37b29773adc38f8e1f7700"
     },
     {
       "path": "package-lock.json",
       "owner": "shared",
-      "sha256": "d0aaee0d7cb88420ed7bc2f6814e0fa15e7c60ee1226eb67f11f9d5d610d4c86"
+      "sha256": "450f2f71fbb704016a4a9fd40a40504e7fdf51bd63b4c460170e3719f2a9db4d"
     },
     {
       "path": "site/package-lock.json",
       "owner": "shared",
-      "sha256": "bbab2b8d6780f8d45c11c048fa59b7a624c7f80643c5533d6864ce937128bc11"
+      "sha256": "8417b7b812c067516a2b7be75e1c78bb0f84f68d0a416e8338fe053f60d561c6"
     },
     {
       "path": "vendor.json",
@@ -99,7 +99,7 @@
     {
       "path": "site/plugin.site.json",
       "owner": "shared",
-      "sha256": "75c5da6371959f99c9186c9bfba3a38624ec98db700a26eb00225b02f58d97c8"
+      "sha256": "abc650debdf1f75ff9155c8d6c25e128d339e8fdd475e262c7f771a552669b46"
     },
     {
       "path": "docs/index.md",

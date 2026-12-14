@@ -5,7 +5,11 @@ export type FileDecision = Decision|'forbidden';
 export type Command = string|string[];
 export type Pattern = Command[];
 interface Decidable {decision?:string; justification?:string}
+export interface PathArguments {allow_under:string[]}
+export interface CommandContext {cwd?:string;home?:string;lockedTemplate?:string|null;workspace?:string}
+export interface GitTarget {base:string;target:string}
 export interface CommandRule extends Decidable {
+  path_args?:PathArguments;
   kind:'command';
   pattern:Pattern;
   match?:Command[];
@@ -63,4 +67,4 @@ export interface PlanInput {
 export interface Projection {content:string;sourcePath:string;harness:'codex'|'claude';mode:'policy';isRootManaged:boolean}
 export interface Plan {projections:Map<string,Projection>;nextManagedSettings:Managed;errors:string[]}
 export interface ClaudeSettings {permissions?:Settings}
-export type RawFields = Partial<Record<keyof Policy|'match'|'not_match'|'pattern'|'kind'|'host'|'protocol'|'decision'|'name'|'paths'|'justification',unknown>>;
+export type RawFields = Partial<Record<keyof Policy|'match'|'not_match'|'pattern'|'path_args'|'allow_under'|'kind'|'host'|'protocol'|'decision'|'name'|'paths'|'justification',unknown>>;

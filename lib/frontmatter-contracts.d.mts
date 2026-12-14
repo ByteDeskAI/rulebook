@@ -11,9 +11,10 @@ export interface CanonicalMetadata extends Lifecycle {
   readonly description?: string;
   readonly priority?: number;
   readonly locked?: boolean;
+  readonly invariants?: readonly string[];
   readonly overrides?: string;
 }
-export type Candidate<T> = { [Field in keyof T]?: YamlValue };
+export type Candidate<T> = { -readonly [Field in keyof T]?: YamlValue };
 export interface ParsedFields extends Candidate<CanonicalMetadata> {
   [field: string]: YamlValue | undefined;
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rulebook-sync-version: 0.10.0
+// rulebook-sync-version: 0.11.0
 // Self-contained rulebook sync script (zero dependencies, Node 18+).
 // Usage: node .rules/sync.mjs [--check] [--force]
 import fs from 'node:fs';
@@ -388,6 +388,7 @@ const ALLOWED_RULE_KEYS = new Set([
   'priority',
   'overrides',
   'locked',
+  'invariants',
   ...LIFECYCLE_FIELDS,
 ]);
 
@@ -576,7 +577,8 @@ function parseFrontmatter(input) {
 
   for (let i = 0; i < fmLines.length; i += 1) {
     const lineNo = i + 2;
-    const rawLine = String(fmLines[i]);
+    // The versioned comment form lets older standalone compilers ignore hub metadata.
+    const rawLine = String(fmLines[i]).replace(/^# rulebook:v1 (?=invariants:)/, '');
     const trimmed = rawLine.trim();
 
     if (!trimmed || trimmed.startsWith('#')) continue;
@@ -603,6 +605,27 @@ function parseFrontmatter(input) {
     const key = rawLine.slice(0, separator).trimEnd();
     const rest = rawLine.slice(separator + 1);
     const restNoComment = stripInlineComment(rest).trim();
+
+    if (key === 'invariants') {
+      if (data.invariants !== undefined) errors.push('Line '+lineNo+': duplicate invariants');
+      if (restNoComment.startsWith('{')) {
+        // A deliberately small YAML subset. Accept a flat map of quoted strings.
+        const pairs = [];
+        const pair = /\s*([a-z][a-z0-9_.-]*)\s*:\s*("(?:[^"\\]|\\.)*"|'(?:[^']|'')*')\s*([,}])/y;
+        pair.lastIndex = 1;
+        for (;;) {
+          const match = pair.exec(restNoComment);
+          if (!match) { errors.push('Line '+lineNo+': invalid invariant map'); break; }
+          pairs.push(match[1]+'='+parseScalar(String(match[2]),lineNo,errors));
+          if (match[3] === '}') {
+            if (pair.lastIndex !== restNoComment.length) errors.push('Line '+lineNo+': trailing invariant data');
+            break;
+          }
+        }
+        data.invariants = pairs;
+        continue;
+      }
+    }
 
     // Multiline block scalar (> or |)
     if (restNoComment === '>' || restNoComment === '|') {
@@ -772,6 +795,17 @@ function validateRuleFrontmatter(data, relPath = '<rule>', supported = VALID_HAR
       errors.push(`${relPath}: "overrides" must be a non-empty relative path to a hub rule`);
     } else if (data.overrides.split(/[\\/]/).includes('..')) {
       errors.push(`${relPath}: "overrides" path cannot contain ".." traversal segments`);
+    }
+  }
+
+  if (data.invariants !== undefined) {
+    const keys = new Set();
+    if (!Array.isArray(data.invariants) || !data.invariants.length || data.mode !== 'always') {
+      errors.push(relPath + ': invariants require a non-empty list or map on an always rule');
+    } else for (const item of data.invariants) {
+      const match = typeof item === 'string' && /^([a-z][a-z0-9_-]*(?:\.[a-z][a-z0-9_-]*)+)=(\S[^\r\n]*)$/.exec(item);
+      if (!match || keys.has(match[1])) errors.push(relPath + ': invalid or duplicate invariant');
+      else keys.add(match[1]);
     }
   }
 
@@ -1171,7 +1205,7 @@ const commonFields = {
 };
 /** @type {Decoder<ProjectSource>} */
 const projectSource = configShape({
-  ...versionFields,...commonFields,scope:configText,harnesses:configTexts,agentsMdMode:configText,
+  ...versionFields,...commonFields,enabled:configFlag,scope:configText,harnesses:configTexts,agentsMdMode:configText,
 });
 /** @type {Decoder<GlobalSource>} */
 const globalSource = configShape({
@@ -1651,6 +1685,23 @@ function loadConfig(repoRoot, supported = VALID_HARNESSES) {
       needsMigration: false,
       errors: [`Failed to parse ${RULES_DIR_NAME}/${CONFIG_FILE_NAME}: ${err instanceof Error ? err.message : String(err)}`],
     };
+  }
+}
+
+/** Only an explicit, local project config enrolls a checkout. Never infer consent
+ * from normalized defaults, a parent repository, user settings or harness files.
+ * @param {string|null|undefined} root @param {string|null} [harness] @returns {boolean}
+ */
+function projectEnabled(root, harness = null) {
+  if (!root || fs.existsSync(path.join(root, '.rulebookignore'))) return false;
+  try {
+    if (!fs.lstatSync(rulesDir(root)).isDirectory() || !fs.lstatSync(configPath(root)).isFile()) return false;
+    const loaded = loadConfig(root);
+    return loaded.raw?.initialized === true && loaded.raw.enabled !== false &&
+      !loaded.needsMigration && !loaded.errors.length && loaded.config.scope === 'project' &&
+      (!harness || loaded.config.harnesses.includes(harness));
+  } catch {
+    return false;
   }
 }
 
@@ -2737,6 +2788,81 @@ function classifyHarnessFile(filePath, { repoRoot = null, harnessHomes = null, e
 }
 
 
+
+
+
+/** @import {GitTarget} from './policy-contracts.mjs' */
+
+const WORKTREE_TEMPLATE = '~/.worktrees/{repo}/{task}-{desc}';
+
+/** @param {string} raw @param {string} base @param {string} home @returns {string} */
+function shellPath(raw,base,home) {
+  return path.resolve(base, raw.replace(/^(?:~|\$HOME|\$\{HOME\})(?=\/|$)/,()=>home));
+}
+
+/** The destination follows Git options and is independent of branch and start point.
+ * @param {string[]} argv @param {string} cwd @param {string} home @returns {GitTarget|null}
+ */
+function gitTarget(argv,cwd,home) {
+  let i = 0;
+  while (argv[i] === 'env' || /^[A-Za-z_]\w*=/.test(argv[i] ?? '')) i++;
+  if (path.basename(argv[i++] ?? '') !== 'git') return null;
+  let base = cwd;
+  let ambiguous = false;
+  while (argv[i]?.startsWith('-')) {
+    const flag = argv[i++];
+    if (flag === '-C') base = shellPath(argv[i++] ?? '',base,home);
+    else if (flag === '-c') i++;
+    else if (flag === '--git-dir' || flag === '--work-tree') { ambiguous = true; i++; }
+    else if (flag?.startsWith('--git-dir=') || flag?.startsWith('--work-tree=')) ambiguous = true;
+  }
+  if (argv[i++] !== 'worktree' || argv[i++] !== 'add') return null;
+  while (argv[i]?.startsWith('-')) {
+    const flag = argv[i++];
+    if (flag === '--') break;
+    if (flag === '-b' || flag === '-B' || flag === '--reason') i++;
+  }
+  const raw = argv[i];
+  return {base,target:!raw || ambiguous ? '' : shellPath(raw,base,home)};
+}
+
+/** @param {string} root @returns {string} */
+function repositoryName(root) {
+  const dot = path.join(root,'.git');
+  if (fs.lstatSync(dot,{throwIfNoEntry:false})?.isFile()) {
+    const ref = fs.readFileSync(dot,'utf8').trim().replace(/^gitdir:\s*/,'');
+    const common = path.resolve(root,ref,'../..');
+    if (path.basename(common)==='.git') return path.basename(path.dirname(common));
+  }
+  return path.basename(root);
+}
+
+/** @param {string} dir @param {string} candidate @returns {boolean} */
+function withinDirectory(dir,candidate) {
+  if (!candidate || !path.isAbsolute(candidate)) return false;
+  const rel = path.relative(dir,candidate);
+  if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) return false;
+  let cursor = candidate;
+  for (;;) {
+    if (fs.lstatSync(cursor,{throwIfNoEntry:false})?.isSymbolicLink()) return false;
+    if (cursor === dir) return true;
+    if (cursor === path.dirname(cursor)) return false;
+    cursor = path.dirname(cursor);
+  }
+}
+
+/** @param {GitTarget} git @param {string} home @param {string} template @returns {boolean} */
+function canonicalTarget(git,home,template) {
+  const root = path.resolve(home,'.worktrees');
+  if (template !== WORKTREE_TEMPLATE || !withinDirectory(root,git.target)) return false;
+  const repo = repositoryName(resolveRepoRoot(git.base));
+  return path.dirname(git.target) === path.join(root,repo) &&
+    /^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(path.basename(git.target));
+}
+
+
+
+
 // Canonical executable security Policies engine (.rules/policies/*.json & ~/.config/rulebook/policies/*.json).
 // Pure { fs, os, path } so standalone embedded `.rules/sync.mjs` can bundle it cleanly.
 // Compiles to Codex Starlark (.codex/rules/rulebook-*.rules), non-destructive Claude settings.json
@@ -2770,8 +2896,8 @@ function toCodexDecision(decision) {
 
 // --- Shell tokenization & compound command splitting (matches Codex execpolicy semantics) ---
 
-/** @param {P.Command} cmd @returns {string[]} */
-function tokenizeCommand(cmd) {
+/** @param {P.Command} cmd @param {boolean} [preserveLiteralHome] @returns {string[]} */
+function tokenizeCommand(cmd, preserveLiteralHome = false) {
   if (Array.isArray(cmd)) return cmd.map(String).filter((t) => t.length > 0);
   const str = String(cmd || '').trim();
   if (!str) return [];
@@ -2782,6 +2908,9 @@ function tokenizeCommand(cmd) {
 
   for (let i = 0; i < str.length; i += 1) {
     const ch = str.charAt(i);
+    // Keep a quoted tilde or literal dollar relative when resolving shell paths.
+    if (preserveLiteralHome && !cur && ((ch==='~' && (escaped || quote)) ||
+        (ch==='$' && (escaped || quote==="'")))) cur='./';
     if (escaped) {
       cur += ch;
       escaped = false;
@@ -2867,7 +2996,7 @@ function splitLinearShellString(rawCmd) {
       i += 1;
       continue;
     }
-    if (ch === ';' || ch === '|') {
+    if (ch === ';' || ch === '|' || ch === '\n') {
       if (cur.trim()) parts.push(cur.trim());
       cur = '';
       continue;
@@ -2895,7 +3024,7 @@ function splitCompoundShellCommands(cmdOrArgv, depth = 0) {
   const chunks = splitLinearShellString(cmdOrArgv);
   const out = [];
   for (const chunk of chunks) {
-    const argv = tokenizeCommand(chunk);
+    const argv = tokenizeCommand(chunk,true);
     if (argv.length === 0) continue;
     const bin = path.basename(argv[0] ?? '');
     if (argv.length >= 3 && ['bash', 'sh', 'zsh', 'dash'].includes(bin) && /^-[a-z]*c[a-z]*$/.test(argv[1] ?? '')) {
@@ -3105,6 +3234,7 @@ function compileCodexStarlarkPolicy(policyDoc, sourceLabel) {
   ];
   for (const rule of policyDoc.rules || []) {
     if (rule.kind === 'command') {
+      if (rule.path_args) continue;
       lines.push('prefix_rule(');
       lines.push(`    pattern = ${starlarkLiteral(rule.pattern)},`);
       lines.push(`    decision = ${starlarkLiteral(toCodexDecision(rule.decision))},`);
@@ -3211,6 +3341,14 @@ function validatePolicyDocument(doc, sourceLabel = '<policy>') {
     if (r.decision !== undefined && typeof r.decision !== 'string') errors.push(`${label}: decision must be a string`);
     if (r.justification !== undefined && typeof r.justification !== 'string') errors.push(`${label}: justification must be a string`);
     if (r.kind === 'command') {
+      if (r.path_args !== undefined) {
+        const args = r.path_args;
+        if (!policyFields(args) || !policyStrings(args.allow_under) || !args.allow_under.length ||
+            args.allow_under.some(dir=>!dir.endsWith('/**') || !(dir.startsWith('~/') || path.isAbsolute(dir))) ||
+            JSON.stringify(r.pattern)!=='["git","worktree","add"]' || normalizeDecision(r.decision)!=='allow') {
+          errors.push(label + ': path_args requires git worktree add with allow and absolute or ~/ directories ending /**');
+        }
+      }
       if (!Array.isArray(r.pattern) || r.pattern.length === 0) {
         errors.push(`${label}: command rule requires non-empty "pattern" array`);
         continue;
@@ -3287,19 +3425,33 @@ function readPolicyDocument(value, source, errors, warnings) {
 
 // --- Runtime Policy Evaluator (strictest decision wins across compound subcommands) ---
 
-/** @param {P.Command} cmdOrArgv @param {P.Policy[]} [policies] @returns {P.CommandResult} */
-function evaluateCommandAgainstPolicies(cmdOrArgv, policies = []) {
+/** @param {P.Command} cmdOrArgv @param {P.Policy[]} [policies] @param {P.CommandContext} [context] @returns {P.CommandResult} */
+function evaluateCommandAgainstPolicies(cmdOrArgv, policies = [], context = {}) {
   const subcommands = splitCompoundShellCommands(cmdOrArgv);
   /** @type {P.Decision|null} */
   let decision = null;
   const matched = [];
 
+  let cwd = context.cwd ?? process.cwd();
+  const home = context.home ?? os.homedir();
   for (const argv of subcommands) {
+    if (argv[0]==='cd' && argv[1]) cwd = shellPath(argv[1],cwd,home);
+    const git = gitTarget(argv,cwd,home);
+    if (git && context.workspace && resolveRepoRoot(git.base)!==context.workspace &&
+        !projectEnabled(resolveRepoRoot(git.base))) continue;
+    if (git && context.lockedTemplate && !canonicalTarget(git,home,context.lockedTemplate)) {
+      decision = 'deny';
+      matched.push({policyId:'worktree.root',sourcePath:null,decision,pattern:['git','worktree','add'],
+        justification:'Use the locked path '+context.lockedTemplate,subcommand:argv.join(' ')});
+    }
     for (const pol of policies) {
       for (const rule of pol.rules || []) {
         if (rule.kind !== 'command') continue;
-        if (!matchPatternTokens(rule.pattern, argv)) continue;
-        const ruleDec = normalizeDecision(rule.decision) || 'allow';
+        if (rule.path_args ? !git : !matchPatternTokens(rule.pattern, argv)) continue;
+        const inside = !rule.path_args || (git && rule.path_args.allow_under.some(dir=>
+          dir === '~/.worktrees/**' ? canonicalTarget(git,home,WORKTREE_TEMPLATE)
+            : withinDirectory(shellPath(dir.slice(0,-3),cwd,home),git.target)));
+        const ruleDec = inside ? normalizeDecision(rule.decision) || 'allow' : 'deny';
         matched.push({
           policyId: pol.id,
           sourcePath: pol.sourcePath || null,
@@ -3549,6 +3701,7 @@ function computeClaudeSettingsPermissions(policies = []) {
     if (Array.isArray(pol.harnesses) && !pol.harnesses.includes('claude')) continue;
     for (const rule of pol.rules || []) {
       if (rule.kind !== 'command') continue;
+      if (rule.path_args) continue;
       // If a rule has not_match exclusions and decision is allow, leave it solely to PreToolUse hook
       // so static Claude prefix matching cannot accidentally over-allow excluded variants.
       const dec = normalizeDecision(rule.decision);
@@ -3728,6 +3881,9 @@ function loadCanonicalPolicies({ scope = 'project', repoRoot = null, env = proce
 
 /** @param {P.Location} [options] @returns {P.Effective} */
 function loadEffectivePolicies({ repoRoot = null, env = process.env } = {}) {
+  if (repoRoot && !projectEnabled(repoRoot)) {
+    return {policies:[],globalPolicies:[],projectPolicies:[],errors:[],warnings:[]};
+  }
   const globalRes = loadCanonicalPolicies({ scope: 'global', env });
   const projectRes = repoRoot ? loadCanonicalPolicies({ scope: 'project', repoRoot, env }) : { policies: [], errors: [], warnings: [] };
   return {
@@ -3813,6 +3969,7 @@ function upsertPolicy({
   env = process.env,
 }) {
   const dir = scope === 'global' ? globalPoliciesDir(env) : policiesDir(policyRoot(repoRoot));
+  if (scope === 'project' && !projectEnabled(repoRoot)) return {ok:false,errors:['Project is not initialized or disabled'],warnings:[]};
   // Write-time auto-deduplication of identical policy rules
   const seenSigs = new Set();
   const dedupedRules = [];
@@ -3820,6 +3977,7 @@ function upsertPolicy({
     const decision = r?.kind === 'host_executable' ? 'allow' : normalizeDecision(r?.decision) || r?.decision;
     const sig = JSON.stringify({
       kind: r?.kind,
+      path_args: r?.kind === 'command' ? r.path_args : undefined,
       pattern: r?.kind === 'command' ? r.pattern : undefined,
       host: r?.kind === 'network' ? r.host : undefined,
       protocol: r?.kind === 'network' ? r.protocol : undefined,
@@ -3860,6 +4018,7 @@ function upsertPolicy({
 
 /** @param {string} id @param {P.Location} [options] @returns {P.Removed} */
 function removePolicy(id, { scope = 'project', repoRoot = null, env = process.env } = {}) {
+  if (scope === 'project' && !projectEnabled(repoRoot)) return {ok:false,error:'Project is not initialized or disabled'};
   const cleanId = String(id || '').trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '-');
   const dir = scope === 'global' ? globalPoliciesDir(env) : policiesDir(policyRoot(repoRoot));
   const file = path.join(dir, `${cleanId}.json`);
@@ -4269,6 +4428,9 @@ function resolveValidRulesWithOverrides(rules, { hubOrder = [], lock = null, sup
     validRules.push(rule);
   }
 
+  const conflicts = invariantConflicts(validRules);
+  lockedViolations.push(...conflicts);
+  errors.push(...conflicts.map(issue=>issue.message));
   const checks = checkRelationships(validRules);
   errors.push(...checks.errors);
   warnings.push(...checks.warnings);
@@ -4281,6 +4443,35 @@ function resolveValidRulesWithOverrides(rules, { hubOrder = [], lock = null, sup
     errors,
     warnings,
   };
+}
+
+/** @param {readonly C.ResolvedRule[]} rules @returns {C.Invariant[]} */
+function declarations(rules) {
+  return rules.flatMap(rule => (rule.frontmatter.invariants ?? []).map(item => {
+    const separator = item.indexOf('=');
+    return {key:item.slice(0,separator), value:item.slice(separator+1), file:rule.sourcePath,
+      locked:rule.locked, hub:rule.originHub, harnesses:rule.frontmatter.harnesses ?? VALID_HARNESSES};
+  }));
+}
+
+/** @param {readonly C.ResolvedRule[]} rules @returns {C.Violation[]} */
+function invariantConflicts(rules) {
+  const entries = declarations(rules);
+  const issues = [];
+  for (const [index,item] of entries.entries()) {
+    const lock = entries.find((other,i)=> other.locked && (!item.locked || i < index) &&
+      other.key === item.key && other.value !== item.value &&
+      other.harnesses.some(h=>item.harnesses.includes(h)));
+    if (lock) issues.push(invariantViolation(lock,item.file,item.value));
+  }
+  return issues;
+}
+
+/** @param {C.Invariant} lock @param {string} file @param {string} actual @param {number} [line] @returns {C.Violation} */
+function invariantViolation(lock,file,actual,line) {
+  return {code:'locked_invariant_conflict',file,target:lock.file,hub:lock.hub,key:lock.key,expected:lock.value,actual,
+    ...(line ? {line} : {}),
+    message:file+(line ? ':'+line : '')+': '+lock.key+' = '+actual+' conflicts with '+lock.value+' locked by '+lock.file};
 }
 
 // Pure planning step: compute every desired output projection from `.rules/` without touching disk.
@@ -4459,7 +4650,7 @@ function claudeShimConflicts(root, previous, { rulesShim, rootShim, absorb = fal
 /** @param {string} repoRoot @param {C.SyncOptions} [options] @returns {C.Sync} */
 function applySync(repoRoot, { check = false, force = false } = {}) {
   const root = path.resolve(repoRoot);
-  recoverFiles(journalLocation(rulesDir(root)), check);
+  if (projectEnabled(root)) recoverFiles(journalLocation(rulesDir(root)), check);
   return synchronizeProject(root, planProjections(root), { check, force });
 }
 
@@ -4484,12 +4675,12 @@ function plannedOutput(projections, dest) {
 /** @param {string} root @param {C.Plan} plan @param {C.SyncOptions} [options] @returns {C.Sync} */
 function synchronizeProject(root, plan, { check = false, force = false, change = null } = {}) {
 
-  if (!plan.configExists) {
+  if (!plan.configExists || (!plan.errors.length && !projectEnabled(root))) {
     return {
       ok: false,
       inSync: false,
       check,
-      errors: [`Repository is not initialized (${RULES_DIR_NAME}/${CONFIG_FILE_NAME} not found). Run rulebook init first.`],
+      errors: [`Repository is not initialized (${RULES_DIR_NAME}/${CONFIG_FILE_NAME} missing or disabled). Run rulebook init first.`],
       warnings: plan.warnings,
       overrides: [],
       created: [],
@@ -4668,7 +4859,7 @@ function synchronizeProject(root, plan, { check = false, force = false, change =
 // Build a self-contained zero-dependency `.rules/sync.mjs` script by bundling the core pure ESM files.
 /** @param {string} libDir @returns {string} */
 function buildEmbeddedSyncScript(libDir) {
-  const files = ['transaction.mjs', 'journal.mjs', 'governance.mjs', 'frontmatter.mjs', 'globs.mjs', 'config-decode.mjs', 'harness-homes.mjs', 'config.mjs', 'harness-registry.mjs', 'adapters.mjs', 'policy.mjs', 'compiler.mjs'];
+  const files = ['transaction.mjs', 'journal.mjs', 'governance.mjs', 'frontmatter.mjs', 'globs.mjs', 'config-decode.mjs', 'harness-homes.mjs', 'config.mjs', 'harness-registry.mjs', 'adapters.mjs', 'worktree-path.mjs', 'policy.mjs', 'compiler.mjs'];
   const header = [
     '#!/usr/bin/env node',
     `// rulebook-sync-version: ${PLUGIN_VERSION}`,
@@ -4835,6 +5026,11 @@ function prepareRuleDraft(input, before, sourcePath) {
   const fmData = {};
   /** @type {import('./frontmatter-contracts.mjs').ParsedFields} */
   const previous = before === null ? {} : parseFrontmatter(before).data;
+  const invariants = input.invariants ?? previous.invariants;
+  if (Array.isArray(invariants)) {
+    fmData['invariants'] = invariants.map(String);
+    if (previous.invariants && locked === undefined && previous.locked === true) fmData.locked = true;
+  }
   for (const field of LIFECYCLE_FIELDS) {
     const value = lifecycle?.[field] ?? previous[field];
     if (value === undefined) continue;
@@ -4887,6 +5083,7 @@ function upsertRule(
 ) {
   const {name, sync = true, force = false} = input;
   const root = path.resolve(repoRoot);
+  if (!projectEnabled(root)) return {ok:false,sourcePath:name,errors:['Project is not initialized or disabled'],warnings:[]};
   recoverFiles(journalLocation(rulesDir(root)));
   const relPath = normalizeRuleRelPath(name);
   const absPath = resolveInside(rulesDir(root), relPath);
@@ -4916,6 +5113,7 @@ function upsertRule(
 /** @param {string} repoRoot @param {string} name @param {C.EditOptions} [options] @returns {C.Removed} */
 function removeRule(repoRoot, name, { sync = true } = {}) {
   const root = path.resolve(repoRoot);
+  if (!projectEnabled(root)) return {ok:false,errors:['Project is not initialized or disabled']};
   recoverFiles(journalLocation(rulesDir(root)));
   const relPath = normalizeRuleRelPath(name);
   const absPath = resolveInside(rulesDir(root), relPath);
