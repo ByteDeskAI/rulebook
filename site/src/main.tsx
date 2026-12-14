@@ -32,7 +32,7 @@ function Site(): ReactElement {
 
   return (
     <>
-      <ProductIdentity slug="rulebook" description="One bookmarked rule reaches several coding assistants. Each gets a copy in its own format." />
+      <ProductIdentity tag={__PLUGIN_META__.tag} />
       <link rel="license" href={geist} title="Geist" />
       <link rel="license" href={geistMono} title="Geist Mono" />
       <link rel="license" href={spaceGrotesk} title="Space Grotesk" />
