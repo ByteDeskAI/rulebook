@@ -32,13 +32,16 @@ export type Args<S extends Schema> = {
   -readonly [K in keyof S['properties'] as K extends RequiredNames<S>?never:K]?: Value<S['properties'][K]>
 };
 export interface Structured {__mcpStructured:true;text:string;structuredContent:Snapshot}
+export type AccessPolicy = 'read' | 'write';
 export interface ToolInfo<S extends Schema=Schema> {
   name:string;title?:string;description:string;inputSchema:S;_meta?:object;
 }
 export interface Definition<S extends Schema,R extends object> extends ToolInfo<S> {
+  access:AccessPolicy;
   handler:(args:Args<S>)=>R;
 }
 export interface Command extends ToolInfo {
+  access:AccessPolicy;
   invoke:(input:unknown)=>object;
 }
 export type Id=string|number|null;
