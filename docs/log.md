@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+- Documented [project enrollment and locked invariants](reference/canonical-schema.md#project-enrollment), [worktree hooks and explicit adoption](reference/cli-and-mcp.md#worktree-enforcement), and [automatic startup](workflows/global-and-migration.md#automatic-bootstrap).
+
 - [Version 0.10.0](index.md) — Extend Rulebook through typed harness adapters and optimizer strategies. Recover interrupted writes, preserve scoped overrides, and stream paginated hub snapshots. CI now requires over 95% on each runtime coverage metric.
 
 - Documented the [strict coverage gate and shared harness home resolution](workflows/local-development.md#typed-regression-tests) and [metadata checks for redundant hub overrides](workflows/optimization-and-hygiene.md#domain-analyzers--safe-auto-fixes).

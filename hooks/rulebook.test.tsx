@@ -1,6 +1,7 @@
 import { expect, mock, test } from 'claude-code/testing'
 
 const SAMPLE_DASHBOARD_PAYLOAD = {
+  enabled: true,
   ok: true,
   generatedAt: '2026-12-11T21:40:00Z',
   metrics: {
@@ -173,6 +174,7 @@ test('rulebook Mod registers its 4 slash commands, renders Pane & AbovePrompt ac
     },
   }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('session.cwd', () => ({ value: '/Users/me/repo' }))
   mock.store(on)
 
   await $.session.start({ cwd: '/Users/me/GitHub/helms-ai/rulebook', surface: 'terminal', isInteractive: true })
@@ -217,6 +219,7 @@ test('rulebook Mod Bash guard blocks git commit --no-verify / -n and synced exec
     },
   }))
   on('tool.call', () => ({ result: { stdout: 'ok', stderr: '', exitCode: 0 } }) as never)
+  on('session.cwd', () => ({ value: '/Users/me/repo' }))
   mock.store(on)
 
   // Hydrate deniedCommandPrefixes from SAMPLE_DASHBOARD_PAYLOAD policies
@@ -250,6 +253,7 @@ test('rulebook Mod auto-refreshes network state after Write or Edit on Rulebook 
     }
   })
   on('tool.call', () => ({ result: { ok: true } }) as never)
+  on('session.cwd', () => ({ value: '/Users/me/repo' }))
   mock.store(on)
 
   await $.tool.call({ tool: 'Write', file_path: '/Users/me/repo/src/index.ts', content: 'export const x = 1' } as never)

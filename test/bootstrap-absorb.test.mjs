@@ -194,10 +194,12 @@ test('autoInit safety guardrails skip non-git dirs, /tmp, .rulebookignore, exclu
     fs.mkdirSync(path.join(tmpRepo, '.git'), { recursive: true });
     assert.equal(shouldAutoInitProject(tmpRepo, { autoInit: { enabled: true } }, env).eligible, false);
 
-    // Eligible git repo under HOME/projects
+    // Only an initialized Git repo under HOME/projects is eligible
     const ownedRepo = path.join(fakeBase, 'my-plugin');
     fs.mkdirSync(path.join(ownedRepo, '.git'), { recursive: true });
     fs.writeFileSync(path.join(ownedRepo, '.git', 'config'), '[remote "origin"]\n\turl = https://github.com/ryanhelms/my-plugin.git\n');
+    assert.equal(shouldAutoInitProject(ownedRepo,null,env).eligible,false);
+    initRepo(ownedRepo,{embedSync:false});
     assert.equal(shouldAutoInitProject(ownedRepo, { autoInit: { enabled: true } }, env).eligible, true);
 
     // .rulebookignore opts out

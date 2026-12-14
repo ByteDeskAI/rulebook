@@ -5,7 +5,7 @@ export interface Input {
   command?:string;CommandLine?:string;url?:string;Url?:string;method?:string;
   file_path?:string;Path?:string;path?:string;TargetFile?:string;
 }
-export interface Event {cwd?:string;tool_name?:string;tool?:string;tool_input?:Input;input?:Input}
+export interface Event {name?:string;worktree_path?:string;toolCall?:{name?:string;args?:Input};cwd?:string;tool_name?:string;tool?:string;tool_input?:Input;input?:Input}
 export interface ParseOptions {strict?:boolean}
 export interface StateEntry {fingerprint:string;emittedAtMs:number;emittedAt:string}
 export interface State {entries:Record<string,StateEntry>}

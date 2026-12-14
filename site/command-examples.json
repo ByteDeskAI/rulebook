@@ -1252,5 +1252,7 @@
   "codex execpolicy check": {
     "harnessPrompt": "Check whether my Codex rules allow git status without running the command.",
     "command": "codex execpolicy check --rules \"<rules-file>\" -- git status"
-  }
+  },
+  "node scripts/worktree-adapter.mjs register /path/to/worktrees/scripts/worktrees.mts": "Register my local Worktrees CLI as the lifecycle provider for Rulebook.",
+  "rulebook worktree scan\nclaude --settings \"$(rulebook worktree claude-settings)\" --worktree 42-update-index\nrulebook worktree adopt --file ../old-checkout --name 42-update-index": "Scan this enrolled project for misplaced worktrees, start Claude with the worktree hooks and preview adopting the old checkout. Leave the checkout in place."
 }

@@ -34,7 +34,7 @@ export interface Override {
   byHub:string|null;
   reason:string;
 }
-export interface Violation {code:string;file:string;target:string;hub:string|null;message:string}
+export interface Violation {key?:string;line?:number;expected?:string;actual?:string;code:string;file:string;target:string;hub:string|null;message:string}
 export interface Diagnostics {errors:string[];warnings:string[]}
 export interface Resolution extends Diagnostics {
   validRules:ResolvedRule[];
@@ -90,6 +90,7 @@ export interface Upsert extends EditOptions {
   id?:string;
   overrides?:string;
   locked?:boolean;
+  invariants?:string[];
   lifecycle?:Lifecycle;
   body:string;
 }
@@ -151,3 +152,4 @@ export interface GlobalAudit {
   };
   findings:Finding[];
 }
+export interface Invariant {key:string;value:string;file:string;locked:boolean;hub:string|null;harnesses:readonly string[]}

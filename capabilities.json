@@ -53,6 +53,14 @@
   ],
   "consumes": [
     {
+      "contract": "worktree-lifecycle@1",
+      "contractRange": "^1.0.0",
+      "cardinality": "singleton",
+      "required": false,
+      "requiredFeatures": ["scan", "create", "preview", "adopt", "remove"],
+      "fallback": "shell-guard-only"
+    },
+    {
       "contract": "harness-discovery@1",
       "contractRange": "^1.0.0",
       "cardinality": "singleton",

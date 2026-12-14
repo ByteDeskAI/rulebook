@@ -38,6 +38,12 @@ test('CLI help, local docs, search and reference matrices', t => {
   run(['docs', 'search', 'agents', '--limit', '2'], /results/);
   run(['docs', 'matrix'], /claude/);
   run(['providers'], /harness-discovery/);
+  run(['worktree','claude-settings'],/\{\}/);
+  reject(['worktree','unexpected'],/Expected scan/);
+  reject(['worktree','adopt'],/requires/);
+  reject(['worktree'],/No active/);
+  reject(['worktree','adopt','--file','.','--name','42-preview'],/No active/);
+  reject(['worktree','adopt','--file','.','--name','42-preview','--apply'],/No active/);
   for (const args of [['docs'], ['docs', 'search'], ['config'], ['read'], ['upsert'], ['remove'], ['policy','unsupported'],
     ['policy', 'import'], ['policy', 'upsert'], ['policy', 'remove'], ['hub', 'init'], ['hub', 'unregister'],
     ['hub', 'export-personal'], ['hub', 'unsubscribe']]) reject(args, /Usage:/);

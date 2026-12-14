@@ -6,8 +6,8 @@ status: stable
 tags: [reference, cli, mcp, tools, resources, dashboard, mcp-apps, sse, env, spi, policies, optimize]
 generated:
   by: rulebook/0.10.0
-  at: "2026-12-13T23:15:26Z"
-stale_after: "2027-06-11T23:15:26Z"
+  at: "2026-12-14T02:52:00Z"
+stale_after: "2027-06-12T02:52:00Z"
 ---
 
 # CLI & MCP Reference
@@ -15,6 +15,42 @@ stale_after: "2027-06-11T23:15:26Z"
 Rulebook exposes both a **CLI** (`node scripts/rulebook.mjs <command>`) and a zero-dependency **stdio JSON-RPC 2.0 MCP server** (`node scripts/rulebook.mjs mcp [--no-hot-reload]`, supporting MCP protocol versions `2025-11-25`, `2025-06-18`, `2025-03-26`, and `2024-11-05`, with a 2 MiB max frame size and built-in zero-drop hot-reload supervision via `lib/hot-reload.mjs`).
 
 Most `rules_*` and `hub_subscribe` / `hub_sync` tools accept `scope: "project" | "global"` (default `"project"`) and optional `repo_path` (CLI equivalents: `--global` or `--repo <dir>`).
+
+## Worktree enforcement
+
+Run `rulebook explain` to see `invariants` and `lockedViolations`. In an enabled checkout, audit compares the global and project locks with explicit declarations in root instruction files and native rule directories. It reports likely contradictions in backticked paths as warnings with file and line evidence. Generated files, managed sections, fenced examples and symlinked inputs are excluded from the prose check. Review warnings before changing local instructions.
+
+In an enrolled project, `rules_explain` reports `worktreeCapabilities` for each harness covered by the lock. It identifies the supported shell tool, registered provider, availability of explicit adoption and any launch settings needed for native creation. The report describes available integrations. Check your harness to confirm the hooks are enabled.
+
+The Claude and Codex plugin hooks inspect Bash commands. Antigravity inspects `run_command`. The hooks check a locked `worktree.root` before tool execution. Copilot receives instructions only. Direct shell sessions, arbitrary scripts and native app creation outside a hook remain outside this check. [Codex worktree settings](https://learn.chatgpt.com/docs/environments/git-worktrees) can change the managed root. The app controls the remaining layout.
+
+A JSON command rule can also limit the destination of `git worktree add`. Unsupported static prefix formats omit this rule. The hook checks the actual destination after options and rejects paths outside the allowed roots. The special home worktree root also requires the repository segment and a task slug.
+
+```json
+{"kind":"command","pattern":["git","worktree","add"],"decision":"allow","path_args":{"allow_under":["~/.worktrees/**"]}}
+```
+
+### Optional lifecycle provider
+
+Use a stable installation of Rulebook. From that installation register the Worktrees CLI once, replacing the sample path with the local CLI file.
+
+```sh
+node scripts/worktree-adapter.mjs register /path/to/worktrees/scripts/worktrees.mts
+```
+
+The adapter registers the five operations of `worktree-lifecycle@1` under the Harness SPI home. The optional `HARNESS_SPI_BIND_WORKTREE_LIFECYCLE_V1` selects a registered provider ID. Without a provider the shell guard still runs. From the enrolled main checkout with the standard [locked template](canonical-schema.md#locked-worktree-paths), run the commands below with the Rulebook CLI on your path.
+
+```sh
+rulebook worktree scan
+claude --settings "$(rulebook worktree claude-settings)" --worktree 42-update-index
+rulebook worktree adopt --file ../old-checkout --name 42-update-index
+```
+
+The scan only reports noncanonical linked checkouts of the selected project. Startup never moves a checkout. The [Claude creation and removal hooks](https://code.claude.com/docs/en/hooks#worktreecreate) apply for that launch only. The creation hook starts at HEAD, requires an unused task slug and branch, and skips environment file copying. The removal hook keeps changed work for later cleanup.
+
+Adoption previews by default. Disconnect the checkout from any editor or session before adding `--apply`. The adapter checks enrollment again and refuses a dirty, locked, detached, occupied, current or conflicting checkout. It excludes known harness directories and requires a working `lsof` probe. A process check cannot identify every saved session.
+
+`rules_status` accepts `enrollment_only: true` for the Claude mod to check project eligibility without refreshing the registry.
 
 ## Input validation
 
@@ -34,7 +70,7 @@ The dashboard reports UTF-8 bytes for planned project `AGENTS.md` content and ac
 | :--- | :--- | :--- |
 | `docs_list` | `docs list [--provider <p>]` | List bundled official provider reference docs; optional `provider` filter (`claude`, `codex`, `antigravity`, `cross-provider`) |
 | `docs_read` | `docs read [--uri <u> \| --provider <p> --topic <t>]` | Read one bundled reference doc in full (with official source URLs) by `uri` or `provider` + `topic` |
-| `docs_search` | `docs search <query> [--provider <p>] [--limit <n>]` | Keyword/tag search across all 16 bundled docs (`limit` default `6`, max `20`) |
+| `docs_search` | `docs search <query> [--provider <p>] [--limit <n>]` | Keyword/tag search across all 17 bundled docs (`limit` default `6`, max `20`) |
 | `docs_matrix` | `docs matrix [<topic>]` | Return targeted cross-provider authoring guidance for `always`, `glob`, `on-demand`, `manual`, `monorepo`, `symlinks`, `budgets`, `execpolicy`, `plugins`, `global`, `hub`, or `all` (default). The CLI also accepts `overview` for all topics. |
 
 ## Bundled MCP Resources (17)

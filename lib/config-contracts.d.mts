@@ -39,6 +39,7 @@ export interface Versioned {
   pluginVersion?:string;
 }
 export interface ProjectConfig extends Versioned, CommonOptions {
+  enabled?: boolean;
   scope:string;
   harnesses:string[];
   agentsMdMode:string;

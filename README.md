@@ -4,6 +4,8 @@ A zero-dependency cross-harness rules, execution policy, and provider reference 
 
 **Documentation:** [rulebook.helms.ai/docs](https://rulebook.helms.ai/docs) · [Knowledge Graph](https://rulebook.helms.ai/docs/graph) · [`/llms.txt`](https://rulebook.helms.ai/llms.txt)
 
+Rulebook acts on a checkout after you initialize it. Opening a project, installing a plugin, or creating a Git worktree does not enroll it. Use `rulebook init` to enroll the current project. See [worktree enforcement](docs/reference/cli-and-mcp.md#worktree-enforcement) for the supported hooks and optional Worktrees adapter.
+
 Author repository rules and command execution policies once in `.rules/` (project scope) or `~/.config/rulebook/rules/` (global scope), automatically and idempotently absorb existing per-harness files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursor/rules/`, `.codex/rules/*.rules`, and more) with timestamped backups, optionally share rules across **1-to-many inheriting hubs**, and integrate cleanly over the open **[Harness SPI](https://harness-spi.helms.ai)** IoC service registry (`harness-discovery@1` consumer + `policy-guard@1`, `rulebook-engine@0.1`, and `context-provider@1` provider).
 
 ## Why `.rules/` + Compiled Projections?

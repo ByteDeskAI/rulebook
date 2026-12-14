@@ -6,8 +6,8 @@ status: stable
 tags: [overview, rulebook, claude, codex, antigravity, architecture]
 generated:
   by: rulebook/0.10.0
-  at: "2026-12-13T23:15:26Z"
-stale_after: "2027-06-11T23:15:26Z"
+  at: "2026-12-14T02:52:00Z"
+stale_after: "2027-06-12T02:52:00Z"
 ---
 
 # Rulebook Overview
@@ -63,7 +63,7 @@ For global-scope paths and `managed-section` behavior, see [Global Scope & Brown
 
 ## Bundled Provider References
 
-Rulebook bundles 16 curated provider reference documents under `references/` (mounted read-only in the **Plugin References** bundle in this portal) and serves them through `docs_list`, `docs_read`, `docs_search`, and `docs_matrix` — plus MCP `resources/list` and `resources/read`. Every static finding returned by `rules_audit` cites a `rulebook://docs/...` URI for authoritative remediation guidance.
+Rulebook bundles 17 curated provider reference documents under `references/` (mounted read-only in the **Plugin References** bundle in this portal) and serves them through `docs_list`, `docs_read`, `docs_search`, and `docs_matrix` — plus MCP `resources/list` and `resources/read`. Every static finding returned by `rules_audit` cites a `rulebook://docs/...` URI for authoritative remediation guidance.
 
 ## Next Steps
 

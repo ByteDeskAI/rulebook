@@ -30,6 +30,8 @@ test('bootstrap preferences distinguish excluded workspaces from disabled automa
   }
   const settings={autoInit:{allowedOrgs:['TEAM'],excludePaths:['~/unrelated']}};
   const file=join(repoRoot,'.git','config');
+  assert.equal(shouldAutoInitProject(repoRoot,settings,env).eligible,false);
+  saveProjectConfig(repoRoot,{initialized:true});
   assert.ok(shouldAutoInitProject(repoRoot,settings,env).eligible);
   for(const text of ['','[remote "origin"]\n[remote "other"]\nurl = git@example.com:other/project.git','[remote "origin"]\nurl = local','[remote "origin"]\nurl = git@example.com:team/project.git']){
     writeFileSync(file,text);
@@ -44,7 +46,7 @@ test('bootstrap preferences distinguish excluded workspaces from disabled automa
   saveGlobalConfig({autoInit:{global:false,project:false}},env);
   const skipped=bootstrapRulebook({repoRoot,env,auto:true});
   assert.ok('project' in skipped && skipped.project && 'skipped' in skipped.project);
-  assert.equal(existsSync(configPath(repoRoot)),false);
+  assert.equal(existsSync(configPath(repoRoot)),true);
 });
 
 test('legacy project is reported, global migration applies only outside preview and auto-absorb can be disabled',t=>{
@@ -87,7 +89,7 @@ test('manual bootstrap can subscribe to a local personal Git hub and reports a f
 import {spiContractDir} from '../lib/spi-directory.mjs';
 import {POLICY_GUARD_CONTRACT} from '../lib/spi-registration.mjs';
 
-test('automatic bootstrap adopts once and absorbs later edits even if one provider cannot register',t=>{
+test('automatic bootstrap requires explicit adoption and absorbs later edits even if one provider cannot register',t=>{
   const {repoRoot,home,env}=fixture(t);
   for(const location of [tmpdir(),'/tmp','/tmp/project','/private/tmp/project']){
     assert.equal(shouldAutoInitProject(location,null,{HOME:join(home,'other')}).eligible,false);
@@ -97,7 +99,9 @@ test('automatic bootstrap adopts once and absorbs later edits even if one provid
   mkdirSync(dirname(providers),{recursive:true});
   writeFileSync(providers,'unavailable');
   const options={repoRoot,env,auto:true};
-  const initial=bootstrapRulebook(options);
+  assert.ok('skipped' in bootstrapRulebook(options));
+  assert.equal(existsSync(configPath(repoRoot)),false);
+  const initial=bootstrapRulebook({...options, auto:false});
   assert.ok('project' in initial && initial.ok && initial.project?.ok);
   assert.match(initial.notification ?? '',/adopted.*project/);
   for(const root of [repoRoot,home]){

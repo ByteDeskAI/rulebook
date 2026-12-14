@@ -5,6 +5,7 @@
   "author": {
     "name": "ryanhelms"
   },
+  "hooks": "./hooks/codex.json",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {

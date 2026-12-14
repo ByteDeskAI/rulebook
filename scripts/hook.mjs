@@ -3,12 +3,15 @@
 //   - session-start: idempotent global + workspace bootstrap & drift auto-absorb (fail-open)
 //   - post-tool:     detects direct edits to native harness files -> auto-absorbs + notifies user (fail-open)
 //   - pre-tool:      deterministic Policy Guard via policy-guard@1 SPI pipeline (fail-closed)
+import {commandContext} from '../lib/invariants.mjs';
+import {worktreeRequest} from '../lib/worktree-provider.mjs';
+import {worktreeLock} from '../lib/invariants.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { absorbHarnessChanges } from '../lib/adopt.mjs';
 import { classifyHarnessFile } from '../lib/adapters.mjs';
 import { bootstrapRulebook } from '../lib/bootstrap.mjs';
-import { resolveHarnessHomes, resolveRepoRoot } from '../lib/config.mjs';
+import { projectEnabled, resolveHarnessHomes, resolveRepoRoot } from '../lib/config.mjs';
 import { evaluateLifecycleNudge, isGitRuleRelevantCommand } from '../lib/nudges.mjs';
 import {
   evaluateCommandAgainstPolicies,
@@ -25,7 +28,7 @@ const toolInput=configShape({
   file_path:configText,Path:configText,path:configText,TargetFile:configText,
 });
 /** @type {import('../lib/config-contracts.mjs').Decoder<H.Event>} */
-const validEvent=configShape({cwd:configText,tool:configText,tool_name:configText,tool_input:toolInput,input:toolInput});
+const validEvent=configShape({name:configText,worktree_path:configText,toolCall:configShape({name:configText,args:toolInput}),cwd:configText,tool:configText,tool_name:configText,tool_input:toolInput,input:toolInput});
 
 /** @param {string[]} [argv] @returns {H.Arguments} */
 function parseCliArgs(argv = process.argv.slice(2)) {
@@ -65,7 +68,7 @@ async function parseHookInput({ strict = false } = {}) {
 /** @param {string} harness @param {string} eventName @param {string} text @returns {void} */
 function emitContext(harness, eventName, text) {
   if (!text) return;
-  if (harness === 'claude') {
+  if (harness === 'claude' || harness === 'codex') {
     process.stdout.write(
       `${JSON.stringify({
         hookSpecificOutput: {
@@ -75,7 +78,7 @@ function emitContext(harness, eventName, text) {
       })}\n`,
     );
   } else {
-    process.stdout.write(`${text}\n`);
+    process.stdout.write(JSON.stringify({injectSteps:[{systemMessage:{systemMessage:text}}]})+'\n');
   }
 }
 
@@ -83,7 +86,7 @@ function emitContext(harness, eventName, text) {
 function emitPreToolDecision(harness, decision, reason) {
   const normalized = decision === 'prompt' ? 'ask' : decision;
   if (normalized !== 'deny' && normalized !== 'ask') return;
-  if (harness === 'claude') {
+  if (harness === 'claude' || harness === 'codex') {
     process.stdout.write(
       `${JSON.stringify({
         hookSpecificOutput: {
@@ -105,12 +108,9 @@ function createLocalPolicyEvaluator(repoRoot) {
     if (loaded.errors.length > 0) {
       throw new Error(`Failed to load canonical policies: ${loaded.errors.join('; ')}`);
     }
-    if (loaded.policies.length === 0) {
-      return { decision: 'allow', reason: null, ruleId: null };
-    }
     const evalRes =
       op === 'evaluate-command' && params.command
-        ? evaluateCommandAgainstPolicies(params.command, loaded.policies)
+        ? evaluateCommandAgainstPolicies(params.command, loaded.policies,commandContext(repoRoot,params.cwd ?? repoRoot,params.harness ?? null))
         : op === 'evaluate-network' && params.url
           ? evaluateNetworkAgainstPolicies(params.url, loaded.policies)
           : null;
@@ -147,14 +147,25 @@ function formatPreToolReason(verdict) {
 async function main({ event, harness }) {
   const payload = await parseHookInput({ strict: event === 'pre-tool' });
   const cwd = payload.cwd || process.cwd();
+  // A disabled or uninitialized checkout is silent, including malformed tool commands.
   const repoRoot = resolveRepoRoot(cwd);
+  if (!projectEnabled(repoRoot, harness)) return;
+  active = true;
+  if (event === 'worktree-create' || event === 'worktree-remove') {
+    const create = event === 'worktree-create';
+    const reply = worktreeRequest({op:create?'create':'remove',root:repoRoot,harness,
+      ...(create ? {name:payload.name ?? ''} : {source:payload.worktree_path ?? ''})});
+    if (!reply.ok) throw new Error(reply.message);
+    if (reply.path) process.stdout.write(reply.path+'\n');
+    return;
+  }
 
   if (event === 'session-start') {
     if (process.env['RULEBOOK_NO_AUTO_BOOTSTRAP'] === '1') return;
     const isGit = fs.existsSync(path.join(repoRoot, '.git'));
     const res = bootstrapRulebook({
       scope: 'both',
-      repoRoot: isGit ? repoRoot : null,
+      repoRoot,
       auto: true,
     });
     const nudge = evaluateLifecycleNudge({
@@ -162,13 +173,17 @@ async function main({ event, harness }) {
       repoRoot: isGit ? repoRoot : null,
     });
     const messages = ['notification' in res ? res.notification : null, nudge.shouldNudge ? nudge.text : null].filter(Boolean);
+    if (worktreeLock(repoRoot,harness)) {
+      const report = worktreeRequest({op:'scan',root:repoRoot,harness});
+      if (report.message) messages.push(report.message);
+    }
     if (messages.length > 0) emitContext(harness, 'SessionStart', messages.join('\n'));
     return;
   }
 
   if (event === 'post-tool') {
-    const toolName = String(payload.tool_name || payload.tool || '').toLowerCase();
-    const input = payload.tool_input || payload.input || {};
+    const toolName = String(payload.toolCall?.name || payload.tool_name || payload.tool || '').toLowerCase();
+    const input = payload.toolCall?.args || payload.tool_input || payload.input || {};
     const cmd = input.command || input.CommandLine || null;
 
     if (cmd && (toolName === '' || toolName.includes('bash') || toolName.includes('command') || toolName.includes('shell'))) {
@@ -210,8 +225,8 @@ async function main({ event, harness }) {
   }
 
   if (event === 'pre-tool') {
-    const toolName = String(payload.tool_name || payload.tool || '').toLowerCase();
-    const input = payload.tool_input || payload.input || {};
+    const toolName = String(payload.toolCall?.name || payload.tool_name || payload.tool || '').toLowerCase();
+    const input = payload.toolCall?.args || payload.tool_input || payload.input || {};
     const cmd = input.command || input.CommandLine || null;
     const url = input.url || input.Url || null;
 
@@ -226,6 +241,11 @@ async function main({ event, harness }) {
     }
     if (!op || !params) return;
 
+    // A user-selected guard pipeline cannot weaken a locked path requirement.
+    if (op === 'evaluate-command' && params.command?.includes('worktree')) {
+      const result = evaluateCommandAgainstPolicies(params.command,[],commandContext(repoRoot,cwd,harness));
+      if (result.decision === 'deny') return emitPreToolDecision(harness,'deny',result.matches[0]?.justification ?? 'Invalid worktree location');
+    }
     const pipelineRes = evaluatePolicyGuardPipeline({
       op,
       params,
@@ -247,14 +267,18 @@ async function main({ event, harness }) {
 }
 
 const { event, harness } = parseCliArgs();
+let active = false;
 try {
   await main({ event, harness });
 } catch (err) {
-  if (event === 'pre-tool') {
+  if (event === 'pre-tool' && (active || projectEnabled(resolveRepoRoot(),harness))) {
     // PreToolUse MUST fail closed so unexpected hook/provider errors never silently allow unsafe actions
     emitPreToolDecision(harness, 'deny', `PreToolUse hook failed closed: ${err instanceof Error ? err.message : String(err)}`);
     process.exitCode = 0;
   }
+  if (event.startsWith('worktree-')) {
+    process.stderr.write(String(err)+'\n');
+    process.exitCode = 1;
+  } else process.exitCode = 0;
   // SessionStart & PostToolUse fail open on unexpected internal errors to avoid deadlocking sessions
-  process.exitCode = 0;
 }
