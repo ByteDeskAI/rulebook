@@ -11,6 +11,7 @@
       "env_vars": [
         "RULEBOOK_HOME",
         "RULEBOOK_PLUGIN_ROOT",
+        "RULEBOOK_READ_ONLY",
         "XDG_CONFIG_HOME",
         "CLAUDE_PLUGIN_ROOT",
         "CODEX_PLUGIN_ROOT",

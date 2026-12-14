@@ -1,0 +1,2732 @@
+{
+  "specVersion": "1.0.0",
+  "service": {
+    "name": "rulebook",
+    "toolPrefix": "rulebook",
+    "version": "0.11.0",
+    "description": "Canonical cross-harness rules manager and provider reference MCP server for Claude Code, OpenAI Codex, and Google Antigravity."
+  },
+  "operations": [
+    {
+      "id": "docs.list",
+      "cli": {
+        "path": [
+          "docs",
+          "list"
+        ],
+        "summary": "List bundled official provider reference docs for Claude Code, OpenAI Codex, and Google Antigravity (rules discovery, frontmatter, globs, budgets, execpolicy, plugins)."
+      },
+      "mcp": {
+        "name": "docs_list",
+        "title": "List Provider Docs",
+        "description": "List bundled official provider reference docs for Claude Code, OpenAI Codex, and Google Antigravity (rules discovery, frontmatter, globs, budgets, execpolicy, plugins)."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "claude",
+              "codex",
+              "antigravity",
+              "cross-provider"
+            ],
+            "description": "Optional provider filter."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "docs.read",
+      "cli": {
+        "path": [
+          "docs",
+          "read"
+        ],
+        "summary": "Read one bundled provider reference doc in full (including official source URLs) to ground cross-provider rule authoring and updates."
+      },
+      "mcp": {
+        "name": "docs_read",
+        "title": "Read Provider Doc",
+        "description": "Read one bundled provider reference doc in full (including official source URLs) to ground cross-provider rule authoring and updates."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "uri": {
+            "type": "string",
+            "description": "Resource URI such as \"rulebook://docs/claude/modular-rules\" or \"rulebook://docs/index\"."
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "claude",
+              "codex",
+              "antigravity",
+              "cross-provider"
+            ],
+            "description": "Provider folder (\"claude\", \"codex\", \"antigravity\", or \"cross-provider\")."
+          },
+          "topic": {
+            "type": "string",
+            "description": "Topic filename stem (e.g. \"modular-rules\", \"execpolicy-rules\", \"plugins\", \"index\")."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "docs.search",
+      "cli": {
+        "path": [
+          "docs",
+          "search"
+        ],
+        "summary": "Search across all bundled Claude Code, Codex, and Antigravity rules and plugin documentation by keyword or tag."
+      },
+      "mcp": {
+        "name": "docs_search",
+        "title": "Search Provider Docs",
+        "description": "Search across all bundled Claude Code, Codex, and Antigravity rules and plugin documentation by keyword or tag."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search keywords (e.g. \"brace expansion\", \"32 KiB\", \"execpolicy\", \"CLAUDE.local.md\", \"trigger\")."
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "claude",
+              "codex",
+              "antigravity",
+              "cross-provider"
+            ],
+            "description": "Optional provider scope."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum results to return (default 6, max 20)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "docs.matrix",
+      "cli": {
+        "path": [
+          "docs",
+          "matrix"
+        ],
+        "summary": "Return targeted cross-provider authoring guidance and per-harness constraints for a rule mode or concern (including \"global\" and \"hub\") before creating or updating a rule."
+      },
+      "mcp": {
+        "name": "docs_matrix",
+        "title": "Cross-Provider Matrix",
+        "description": "Return targeted cross-provider authoring guidance and per-harness constraints for a rule mode or concern (including \"global\" and \"hub\") before creating or updating a rule."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "topic": {
+            "type": "string",
+            "enum": [
+              "always",
+              "glob",
+              "on-demand",
+              "manual",
+              "monorepo",
+              "symlinks",
+              "budgets",
+              "execpolicy",
+              "plugins",
+              "global",
+              "hub",
+              "all"
+            ],
+            "description": "Rule mode or cross-provider topic (defaults to \"all\")."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "rules.status",
+      "cli": {
+        "path": [
+          "status"
+        ],
+        "summary": "Inspect unified rulebook state: whether project (.rules/config.json) and global (~/.config/rulebook/config.json) scopes are initialized, in sync, and subscribed to any registered centralized hub."
+      },
+      "mcp": {
+        "name": "rules_status",
+        "title": "Inspect Rulebook Status",
+        "description": "Inspect unified rulebook state: whether project (.rules/config.json) and global (~/.config/rulebook/config.json) scopes are initialized, in sync, and subscribed to any registered centralized hub."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "enrollment_only": {
+            "type": "boolean",
+            "description": "Check local Claude enrollment without registry writes or hub checks."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "rules.init",
+      "cli": {
+        "path": [
+          "init"
+        ],
+        "summary": "Initialize canonical rules at project scope (.rules/) or global scope (~/.config/rulebook/) and generate cross-harness projections."
+      },
+      "mcp": {
+        "name": "rules_init",
+        "title": "Initialize Rulebook Scope",
+        "description": "Initialize canonical rules at project scope (.rules/) or global scope (~/.config/rulebook/) and generate cross-harness projections."
+      },
+      "policy": {
+        "access": "write",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "global"
+            ],
+            "description": "Target scope: \"project\" (.rules/ in repo, default) or \"global\" (~/.config/rulebook/ across all projects)."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "harnesses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "claude",
+                "codex",
+                "antigravity",
+                "cursor",
+                "copilot",
+                "windsurf"
+              ]
+            },
+            "description": "Enabled harnesses (defaults to [\"claude\", \"codex\", \"antigravity\"])."
+          },
+          "agents_md_mode": {
+            "type": "string",
+            "enum": [
+              "generated",
+              "managed-section"
+            ],
+            "description": "Ownership mode for root instruction files (\"generated\" default for project; \"managed-section\" default for global)."
+          },
+          "claude_on_demand": {
+            "type": "string",
+            "enum": [
+              "skill",
+              "index-only"
+            ]
+          },
+          "claude_manual": {
+            "type": "string",
+            "enum": [
+              "skill",
+              "index-only"
+            ]
+          },
+          "codex_index": {
+            "type": "boolean"
+          },
+          "embed_sync": {
+            "type": "boolean",
+            "description": "Project scope only: write a standalone zero-dep .rules/sync.mjs into the repo for CI or plugin-less teammates."
+          },
+          "force": {
+            "type": "boolean"
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "rules.list",
+      "cli": {
+        "path": [
+          "list"
+        ],
+        "summary": "List all canonical rules in project (.rules/) or global (~/.config/rulebook/rules/) scope with mode, paths, description, overrides, metrics, and projected files."
+      },
+      "mcp": {
+        "name": "rules_list",
+        "title": "List Canonical Rules",
+        "description": "List all canonical rules in project (.rules/) or global (~/.config/rulebook/rules/) scope with mode, paths, description, overrides, metrics, and projected files."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "global"
+            ],
+            "description": "Target scope: \"project\" (.rules/ in repo, default) or \"global\" (~/.config/rulebook/ across all projects)."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "rules.read",
+      "cli": {
+        "path": [
+          "read"
+        ],
+        "summary": "Read one canonical rule (project or global scope) along with parsed metadata and exact compiled projection previews."
+      },
+      "mcp": {
+        "name": "rules_read",
+        "title": "Read Canonical Rule",
+        "description": "Read one canonical rule (project or global scope) along with parsed metadata and exact compiled projection previews."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "global"
+            ],
+            "description": "Target scope: \"project\" (.rules/ in repo, default) or \"global\" (~/.config/rulebook/ across all projects)."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "name": {
+            "type": "string",
+            "description": "Rule name or relative path (e.g. \"api\", \"frontend/react.md\", or \"hub/personal/global/core.md\")."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "rules.upsert",
+      "cli": {
+        "path": [
+          "upsert"
+        ],
+        "summary": "Create or update a canonical rule (project or global scope) with validated frontmatter, optional hub rule override, automatic sync, and budget/lint diagnostics."
+      },
+      "mcp": {
+        "name": "rules_upsert",
+        "title": "Upsert Canonical Rule",
+        "description": "Create or update a canonical rule (project or global scope) with validated frontmatter, optional hub rule override, automatic sync, and budget/lint diagnostics."
+      },
+      "policy": {
+        "access": "write",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "mode",
+          "body"
+        ],
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "global"
+            ],
+            "description": "Target scope: \"project\" (.rules/ in repo, default) or \"global\" (~/.config/rulebook/ across all projects)."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "name": {
+            "type": "string",
+            "description": "Rule name or subdirectory path (e.g. \"api\", \"frontend/react\")."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "always",
+              "glob",
+              "on-demand",
+              "manual"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "harnesses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "claude",
+                "codex",
+                "antigravity",
+                "cursor",
+                "copilot",
+                "windsurf"
+              ]
+            }
+          },
+          "priority": {
+            "type": "integer"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "deprecated"
+            ]
+          },
+          "review_after": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "string"
+          },
+          "requires": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "conflicts_with": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "supersedes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "overrides": {
+            "type": "string",
+            "description": "Optional pulled hub rule path (e.g. \"hub/personal/stacks/node-esm.md\") that this local rule overrides."
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "Optional boolean marking a rule locked (used mainly in hub rules)."
+          },
+          "body": {
+            "type": "string"
+          },
+          "sync": {
+            "type": "boolean"
+          },
+          "force": {
+            "type": "boolean"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "rules.remove",
+      "cli": {
+        "path": [
+          "remove"
+        ],
+        "summary": "Delete a canonical rule (project or global scope) and prune its generated harness projections."
+      },
+      "mcp": {
+        "name": "rules_remove",
+        "title": "Remove Canonical Rule",
+        "description": "Delete a canonical rule (project or global scope) and prune its generated harness projections."
+      },
+      "policy": {
+        "access": "write",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "global"
+            ],
+            "description": "Target scope: \"project\" (.rules/ in repo, default) or \"global\" (~/.config/rulebook/ across all projects)."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "name": {
+            "type": "string"
+          },
+          "sync": {
+            "type": "boolean"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "rules.sync",
+      "cli": {
+        "path": [
+          "sync"
+        ],
+        "summary": "Compile canonical rules into harness projections for project or global scope (or verify zero drift with check: true)."
+      },
+      "mcp": {
+        "name": "rules_sync",
+        "title": "Sync Harness Projections",
+        "description": "Compile canonical rules into harness projections for project or global scope (or verify zero drift with check: true)."
+      },
+      "policy": {
+        "access": "write",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "global"
+            ],
+            "description": "Target scope: \"project\" (.rules/ in repo, default) or \"global\" (~/.config/rulebook/ across all projects)."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "check": {
+            "type": "boolean"
+          },
+          "force": {
+            "type": "boolean"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "rules.audit",
+      "cli": {
+        "path": [
+          "audit"
+        ],
+        "summary": "Run deterministic cross-harness validation (budgets, frontmatter, globs, brace limits, drift, hub freshness, CLAUDE.local.md traps, stray .codex/rules/*.md, symlinks) for project or global scope."
+      },
+      "mcp": {
+        "name": "rules_audit",
+        "title": "Audit Canonical Rules",
+        "description": "Run deterministic cross-harness validation (budgets, frontmatter, globs, brace limits, drift, hub freshness, CLAUDE.local.md traps, stray .codex/rules/*.md, symlinks) for project or global scope."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "global"
+            ],
+            "description": "Target scope: \"project\" (.rules/ in repo, default) or \"global\" (~/.config/rulebook/ across all projects)."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "rules.simulate",
+      "cli": {
+        "path": [
+          "simulate"
+        ],
+        "summary": "Estimate applicability for a harness, paths, task description, and explicitly requested rule IDs. Topic matches are candidates."
+      },
+      "mcp": {
+        "name": "rules_simulate",
+        "title": "Simulate Rule Applicability",
+        "description": "Estimate applicability for a harness, paths, task description, and explicitly requested rule IDs. Topic matches are candidates."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "harness"
+        ],
+        "properties": {
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "global"
+            ],
+            "description": "Target scope: \"project\" (.rules/ in repo, default) or \"global\" (~/.config/rulebook/ across all projects)."
+          },
+          "harness": {
+            "type": "string",
+            "enum": [
+              "claude",
+              "codex",
+              "antigravity",
+              "cursor",
+              "copilot",
+              "windsurf"
+            ]
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "task": {
+            "type": "string"
+          },
+          "requested": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "rules.impact",
+      "cli": {
+        "path": [
+          "impact"
+        ],
+        "summary": "List local consumers of a hub rule across registered workspaces and global scope, with overrides and projected destinations."
+      },
+      "mcp": {
+        "name": "rules_impact",
+        "title": "Inspect Hub Rule Impact",
+        "description": "List local consumers of a hub rule across registered workspaces and global scope, with overrides and projected destinations."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "hub"
+        ],
+        "properties": {
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "hub": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "rules.explain",
+      "cli": {
+        "path": [
+          "explain"
+        ],
+        "summary": "Inspect effective rules, resolved multi-hub inheritance DAG and layer order, override provenance chain, policy lock violations, and per-origin budget breakdown for project or global scope."
+      },
+      "mcp": {
+        "name": "rules_explain",
+        "title": "Explain Effective Rules",
+        "description": "Inspect effective rules, resolved multi-hub inheritance DAG and layer order, override provenance chain, policy lock violations, and per-origin budget breakdown for project or global scope."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "global"
+            ],
+            "description": "Target scope: \"project\" (.rules/ in repo, default) or \"global\" (~/.config/rulebook/ across all projects)."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "rule": {
+            "type": "string",
+            "description": "Optional substring filter matching rule relPath, id, slug, or originating hub name."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "rules.migrate-config",
+      "cli": {
+        "path": [
+          "config",
+          "migrate"
+        ],
+        "summary": "Migrate legacy rulebook v1/v2 config (.rules/config.json or ~/.config/rulebook/config.json), .rules/local.json, and hub-lock.json to config v3 (\"hubs: [...]\") and lockfile v2. Defaults to dry_run: true."
+      },
+      "mcp": {
+        "name": "rules_migrate_config",
+        "title": "Migrate Rulebook Config",
+        "description": "Migrate legacy rulebook v1/v2 config (.rules/config.json or ~/.config/rulebook/config.json), .rules/local.json, and hub-lock.json to config v3 (\"hubs: [...]\") and lockfile v2. Defaults to dry_run: true."
+      },
+      "policy": {
+        "access": "write",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "global"
+            ],
+            "description": "Target scope: \"project\" (.rules/ in repo, default) or \"global\" (~/.config/rulebook/ across all projects)."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview migration changes without writing files (default true)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "rules.migrate",
+      "cli": {
+        "path": [
+          "migrate"
+        ],
+        "summary": "Discover existing AGENTS.md, CLAUDE.md, GEMINI.md, .claude/rules/, .agents/rules/, and .cursor/rules/ files and preview (dry_run: true) or import them into canonical .rules/ (preserving .codex/rules/*.rules untouched)."
+      },
+      "mcp": {
+        "name": "rules_migrate",
+        "title": "Migrate Legacy Rules",
+        "description": "Discover existing AGENTS.md, CLAUDE.md, GEMINI.md, .claude/rules/, .agents/rules/, and .cursor/rules/ files and preview (dry_run: true) or import them into canonical .rules/ (preserving .codex/rules/*.rules untouched)."
+      },
+      "policy": {
+        "access": "write",
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "dry_run": {
+            "type": "boolean"
+          },
+          "harnesses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "claude",
+                "codex",
+                "antigravity",
+                "cursor",
+                "copilot",
+                "windsurf"
+              ]
+            }
+          },
+          "remove_legacy": {
+            "type": "boolean"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "hub.init",
+      "cli": {
+        "path": [
+          "hub",
+          "init"
+        ],
+        "summary": "Initialize a centralized team or single-user personal rulebook hub repository (scaffolds rulebook-hub.json v2, rules/, policies/, packs/, README.md, auto-commits locally, and registers in ~/.config/rulebook/config.json). Pass from_global: true to export and link your personal ~/.config/rulebook/{rules,policies} locally or directly to a cloneless remote (github:owner/repo, gist:<id>, ssh://..., gdrive:<id>, s3://..., r2://...)."
+      },
+      "mcp": {
+        "name": "hub_init",
+        "title": "Initialize Rulebook Hub",
+        "description": "Initialize a centralized team or single-user personal rulebook hub repository (scaffolds rulebook-hub.json v2, rules/, policies/, packs/, README.md, auto-commits locally, and registers in ~/.config/rulebook/config.json). Pass from_global: true to export and link your personal ~/.config/rulebook/{rules,policies} locally or directly to a cloneless remote (github:owner/repo, gist:<id>, ssh://..., gdrive:<id>, s3://..., r2://...)."
+      },
+      "policy": {
+        "access": "write",
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "hub_path": {
+            "type": "string",
+            "description": "Local directory of the hub repository (optional when from_global is true and a streamable remote is provided)."
+          },
+          "name": {
+            "type": "string",
+            "description": "Logical hub name (defaults to directory or remote name)."
+          },
+          "description": {
+            "type": "string"
+          },
+          "remote": {
+            "type": "string",
+            "description": "Optional remote URI (github:owner/repo, gist:<id>, gitlab:ns/repo, ssh://..., gdrive:<id>, s3://..., r2://..., https://...)."
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "stream",
+              "github",
+              "gist",
+              "gitlab",
+              "ssh",
+              "gdrive",
+              "s3",
+              "r2",
+              "https",
+              "git",
+              "local"
+            ]
+          },
+          "default_branch": {
+            "type": "string",
+            "description": "Default git branch name (default \"main\")."
+          },
+          "extends": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional parent hub names (or \"parent:pack1,pack2\" shorthand) that this hub inherits from."
+          },
+          "required_packs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional pack names always pulled whenever this hub is subscribed or extended."
+          },
+          "from_global": {
+            "type": "boolean",
+            "description": "Export local personal rules & policies from ~/.config/rulebook/ into this hub and link global.hubs[] (default false)."
+          },
+          "pack": {
+            "type": "string",
+            "description": "Pack name when from_global is true (default \"personal\")."
+          },
+          "include_policies": {
+            "type": "boolean",
+            "description": "Include global policies/*.json when from_global is true (default true)."
+          },
+          "policy_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional subset of global policy IDs to export when from_global is true."
+          },
+          "link_global": {
+            "type": "boolean",
+            "description": "Subscribe global scope to this personal hub when from_global is true (default true)."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview personal global export without writing files."
+          },
+          "git_init": {
+            "type": "boolean",
+            "description": "Run git init if not already a git repo (default true)."
+          },
+          "commit": {
+            "type": "boolean",
+            "description": "Auto-commit scaffolded hub files locally (default true)."
+          },
+          "register": {
+            "type": "boolean",
+            "description": "Register hub in ~/.config/rulebook/config.json (default true)."
+          },
+          "set_default": {
+            "type": "boolean",
+            "description": "Set as defaultHub in global config (default true if first hub)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "hub.extend",
+      "cli": {
+        "path": [
+          "hub",
+          "extend"
+        ],
+        "summary": "Configure hub-to-hub inheritance (`extends`) and/or `requiredPacks` in a hub repository's rulebook-hub.json, refresh hub README.md, and auto-commit locally by default."
+      },
+      "mcp": {
+        "name": "hub_extend",
+        "title": "Configure Hub Inheritance",
+        "description": "Configure hub-to-hub inheritance (`extends`) and/or `requiredPacks` in a hub repository's rulebook-hub.json, refresh hub README.md, and auto-commit locally by default."
+      },
+      "policy": {
+        "access": "write",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "add",
+              "remove",
+              "set-required-packs"
+            ],
+            "description": "Action to perform (default \"add\")."
+          },
+          "hub_name": {
+            "type": "string",
+            "description": "Target child hub name (registered in global config)."
+          },
+          "hub_path": {
+            "type": "string",
+            "description": "Optional explicit local path to the child hub."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "parent_name": {
+            "type": "string",
+            "description": "Parent hub logical name to extend or remove."
+          },
+          "parent_remote": {
+            "type": "string",
+            "description": "Optional parent hub git remote URL for transitive auto-resolution."
+          },
+          "parent_path": {
+            "type": "string",
+            "description": "Optional relative path to parent hub."
+          },
+          "parent_ref": {
+            "type": "string",
+            "description": "Optional git branch/tag/SHA pin for parent hub."
+          },
+          "packs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Packs to inherit from parent (omit to inherit parent defaultPacks)."
+          },
+          "include": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "exclude": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "required_packs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional requiredPacks list on the target hub (always pulled whenever this hub is used)."
+          },
+          "commit": {
+            "type": "boolean",
+            "description": "Auto-commit changed hub files locally (default true)."
+          },
+          "commit_message": {
+            "type": "string"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "hub.register",
+      "cli": {
+        "path": [
+          "hub",
+          "register"
+        ],
+        "summary": "List, register, unregister, or inspect supported cloneless streaming transports (\"transports\") for centralized rulebook hubs in ~/.config/rulebook/config.json (supports GitHub, Gist, GitLab, SSH, Google Drive, S3, Cloudflare R2, HTTPS, and local paths)."
+      },
+      "mcp": {
+        "name": "hub_register",
+        "title": "Manage Hub Registry",
+        "description": "List, register, unregister, or inspect supported cloneless streaming transports (\"transports\") for centralized rulebook hubs in ~/.config/rulebook/config.json (supports GitHub, Gist, GitLab, SSH, Google Drive, S3, Cloudflare R2, HTTPS, and local paths)."
+      },
+      "policy": {
+        "access": "write",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "register",
+              "unregister",
+              "transports"
+            ],
+            "description": "Default \"list\"."
+          },
+          "name": {
+            "type": "string",
+            "description": "Logical hub name."
+          },
+          "hub_path": {
+            "type": "string",
+            "description": "Local path to an existing hub checkout."
+          },
+          "remote": {
+            "type": "string",
+            "description": "Remote hub locator (github:owner/repo, gist:<id>, gitlab:ns/repo, ssh://..., gdrive:<id>, s3://..., r2://..., https://...)."
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "stream",
+              "github",
+              "gist",
+              "gitlab",
+              "ssh",
+              "gdrive",
+              "s3",
+              "r2",
+              "https",
+              "git",
+              "local"
+            ]
+          },
+          "default_branch": {
+            "type": "string"
+          },
+          "set_default": {
+            "type": "boolean"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "hub.browse",
+      "cli": {
+        "path": [
+          "hub",
+          "browse"
+        ],
+        "summary": "Browse a centralized rulebook hub (streaming directly in memory without cloning for GitHub, Gist, GitLab, SSH, Google Drive, S3/R2, or HTTPS remotes): list packs and rules (\"catalog\"), search rules by keyword (\"search\"), or read one hub rule in full (\"read\")."
+      },
+      "mcp": {
+        "name": "hub_browse",
+        "title": "Browse Rulebook Hub",
+        "description": "Browse a centralized rulebook hub (streaming directly in memory without cloning for GitHub, Gist, GitLab, SSH, Google Drive, S3/R2, or HTTPS remotes): list packs and rules (\"catalog\"), search rules by keyword (\"search\"), or read one hub rule in full (\"read\")."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "catalog",
+              "search",
+              "read"
+            ],
+            "description": "Default \"catalog\"."
+          },
+          "hub_name": {
+            "type": "string",
+            "description": "Registered hub name (defaults to project hub or defaultHub)."
+          },
+          "hub_path": {
+            "type": "string",
+            "description": "Optional explicit local hub path."
+          },
+          "hub_remote": {
+            "type": "string",
+            "description": "Optional remote URI (github:owner/repo, gist:<id>, gitlab:ns/repo, ssh://..., gdrive:<id>, s3://..., r2://..., https://...)."
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "stream",
+              "github",
+              "gist",
+              "gitlab",
+              "ssh",
+              "gdrive",
+              "s3",
+              "r2",
+              "https",
+              "git",
+              "local"
+            ]
+          },
+          "ref": {
+            "type": "string",
+            "description": "Optional branch, tag, commit SHA, or revision."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "query": {
+            "type": "string",
+            "description": "Search query when action is \"search\"."
+          },
+          "rule_path": {
+            "type": "string",
+            "description": "Rule path inside hub (e.g. \"stacks/node-esm.md\") when action is \"read\"."
+          },
+          "fetch": {
+            "type": "boolean",
+            "description": "Refresh remote ETag/commit when resolving a streamed or cached remote hub."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "hub.store",
+      "cli": {
+        "path": [
+          "hub",
+          "store"
+        ],
+        "summary": "Store a canonical rule OR an executable security policy (via policy_id / from_policy_id) into a centralized team or personal rulebook hub, with optional locked: true policy lock, cross-hub overrides, pack assignment, README refresh, and local auto-commit."
+      },
+      "mcp": {
+        "name": "hub_store",
+        "title": "Store Rule or Policy in Hub",
+        "description": "Store a canonical rule OR an executable security policy (via policy_id / from_policy_id) into a centralized team or personal rulebook hub, with optional locked: true policy lock, cross-hub overrides, pack assignment, README refresh, and local auto-commit."
+      },
+      "policy": {
+        "access": "write",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "hub_name": {
+            "type": "string",
+            "description": "Registered hub name (defaults to first project hub or defaultHub)."
+          },
+          "hub_path": {
+            "type": "string",
+            "description": "Optional explicit local hub path."
+          },
+          "hub_remote": {
+            "type": "string",
+            "description": "Optional cloneless remote URI (github:owner/repo, gist:<id>, gitlab:ns/repo, ssh://..., gdrive:<id>, s3://..., r2://...)."
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "stream",
+              "github",
+              "gist",
+              "gitlab",
+              "ssh",
+              "gdrive",
+              "s3",
+              "r2",
+              "https",
+              "git",
+              "local"
+            ]
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "from_repo_rule": {
+            "type": "string",
+            "description": "Optional existing rule in current project .rules/ to promote into the hub."
+          },
+          "policy_id": {
+            "type": "string",
+            "description": "When storing an executable security policy in policies/<policy_id>.json instead of a Markdown rule."
+          },
+          "from_policy_id": {
+            "type": "string",
+            "description": "Optional existing policy ID in project or global scope to promote into the hub."
+          },
+          "from_scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "global"
+            ],
+            "description": "Source scope when promoting via from_policy_id (default \"project\")."
+          },
+          "policy_rules": {
+            "type": "array",
+            "description": "Executable policy rules (command | network | host_executable) when storing a policy."
+          },
+          "name": {
+            "type": "string",
+            "description": "Destination path inside hub rules/ (e.g. \"stacks/postgres.md\"; defaults to from_repo_rule when promoting)."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "always",
+              "glob",
+              "on-demand",
+              "manual"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "harnesses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "claude",
+                "codex",
+                "antigravity",
+                "cursor",
+                "copilot",
+                "windsurf"
+              ]
+            }
+          },
+          "priority": {
+            "type": "integer"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "deprecated"
+            ]
+          },
+          "review_after": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "string"
+          },
+          "requires": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "conflicts_with": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "supersedes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "overrides": {
+            "type": "string",
+            "description": "Optional parent hub rule to override (e.g. \"org-base/global/testing.md\")."
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "Mark rule as policy-locked (blocks downstream child hubs and repos from excluding or overriding it)."
+          },
+          "body": {
+            "type": "string"
+          },
+          "pack": {
+            "type": "string",
+            "description": "Optional pack name in packs/<pack>.json to include this rule in."
+          },
+          "pack_description": {
+            "type": "string"
+          },
+          "pack_extends": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional extends list for the pack (supports intra-hub packs and cross-hub \"<parent-hub>:<pack>\")."
+          },
+          "link_local": {
+            "type": "boolean",
+            "description": "When promoting from_repo_rule, replace the local copy with a hub subscription and pull immediately."
+          },
+          "commit": {
+            "type": "boolean",
+            "description": "Auto-commit changed hub files locally (default true; never auto-pushes)."
+          },
+          "commit_message": {
+            "type": "string"
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "hub.subscribe",
+      "cli": {
+        "path": [
+          "hub",
+          "subscribe"
+        ],
+        "summary": "Manage 1-to-many centralized hub subscriptions for project (.rules/config.json v3) or global (~/.config/rulebook/config.json v3) scope. Upserts by hub name by default (\"subscribe\"), or supports \"unsubscribe\" and \"reorder\", then immediately pulls & syncs."
+      },
+      "mcp": {
+        "name": "hub_subscribe",
+        "title": "Manage Hub Subscriptions",
+        "description": "Manage 1-to-many centralized hub subscriptions for project (.rules/config.json v3) or global (~/.config/rulebook/config.json v3) scope. Upserts by hub name by default (\"subscribe\"), or supports \"unsubscribe\" and \"reorder\", then immediately pulls & syncs."
+      },
+      "policy": {
+        "access": "write",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "subscribe",
+              "unsubscribe",
+              "reorder"
+            ],
+            "description": "Subscription action (default \"subscribe\" upserts by hub name)."
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "global"
+            ],
+            "description": "Target scope: \"project\" (.rules/ in repo, default) or \"global\" (~/.config/rulebook/ across all projects)."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "hub_name": {
+            "type": "string"
+          },
+          "hub_path": {
+            "type": "string"
+          },
+          "hub_remote": {
+            "type": "string"
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "stream",
+              "github",
+              "gist",
+              "gitlab",
+              "ssh",
+              "gdrive",
+              "s3",
+              "r2",
+              "https",
+              "git",
+              "local"
+            ]
+          },
+          "ref": {
+            "type": "string"
+          },
+          "packs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "include": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "exclude": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "replace": {
+            "type": "boolean",
+            "description": "Replace the entire hubs[] list instead of upserting (default false)."
+          },
+          "before": {
+            "type": "string",
+            "description": "Insert/move this hub immediately before the named hub in hubs[]."
+          },
+          "after": {
+            "type": "string",
+            "description": "Insert/move this hub immediately after the named hub in hubs[]."
+          },
+          "position": {
+            "type": "integer",
+            "description": "0-based index in hubs[] when inserting/moving."
+          },
+          "order": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Complete ordered list of subscribed hub names when action is \"reorder\"."
+          },
+          "pull": {
+            "type": "boolean",
+            "description": "Immediately pull rules and sync projections (default true)."
+          },
+          "force": {
+            "type": "boolean"
+          },
+          "fetch": {
+            "type": "boolean"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "hub.sync",
+      "cli": {
+        "path": [
+          "hub",
+          "sync"
+        ],
+        "summary": "Pull subscribed rules & executable policies from configured centralized hubs into project (.rules/hub/) or global (~/.config/rulebook/rules/hub/) scope with SHA-256 lock verification and compile projections (or push local hub commits to GitHub remote when push: true)."
+      },
+      "mcp": {
+        "name": "hub_sync",
+        "title": "Sync Hub Rules and Policies",
+        "description": "Pull subscribed rules & executable policies from configured centralized hubs into project (.rules/hub/) or global (~/.config/rulebook/rules/hub/) scope with SHA-256 lock verification and compile projections (or push local hub commits to GitHub remote when push: true)."
+      },
+      "policy": {
+        "access": "write",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "global"
+            ],
+            "description": "Target scope: \"project\" (.rules/ in repo, default) or \"global\" (~/.config/rulebook/ across all projects)."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "hub_name": {
+            "type": "string",
+            "description": "Target registered hub name when push is true."
+          },
+          "hub_path": {
+            "type": "string",
+            "description": "Target local hub checkout path when push is true."
+          },
+          "push": {
+            "type": "boolean",
+            "description": "Push committed local hub changes to git remote origin (default false)."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview git push without executing when push is true."
+          },
+          "check": {
+            "type": "boolean",
+            "description": "Read-only freshness & local-edit check (default false)."
+          },
+          "force": {
+            "type": "boolean",
+            "description": "Overwrite locally modified pulled hub files (default false)."
+          },
+          "fetch": {
+            "type": "boolean",
+            "description": "Run git fetch first when using a remote cached hub (default false)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "rules.bootstrap",
+      "cli": {
+        "path": [
+          "bootstrap"
+        ],
+        "summary": "Idempotently initialize and synchronize global (~/.config/rulebook/) and/or project (.rules/) scopes using any Harness SPI harness-discovery@1 provider (or built-in fallback), backing up & consolidating unmanaged native harness files and policies and registering contract-scoped subscriptions and policy-guard@1."
+      },
+      "mcp": {
+        "name": "rules_bootstrap",
+        "title": "Bootstrap Rulebook Scopes",
+        "description": "Idempotently initialize and synchronize global (~/.config/rulebook/) and/or project (.rules/) scopes using any Harness SPI harness-discovery@1 provider (or built-in fallback), backing up & consolidating unmanaged native harness files and policies and registering contract-scoped subscriptions and policy-guard@1."
+      },
+      "policy": {
+        "access": "write",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "both",
+              "global",
+              "project"
+            ],
+            "description": "Default \"both\"."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "auto": {
+            "type": "boolean",
+            "description": "Apply autoInit safety guardrails (skip non-git, /tmp, .rulebookignore, excludePaths)."
+          },
+          "embed_sync": {
+            "type": "boolean",
+            "description": "Embed standalone .rules/sync.mjs (default true)."
+          },
+          "personal_remote": {
+            "type": "string",
+            "description": "Optional GitHub/git remote URL of a personal rules & policies hub to subscribe globally during bootstrap."
+          },
+          "personal_hub_name": {
+            "type": "string",
+            "description": "Optional logical name for personal_remote hub."
+          },
+          "personal_packs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional packs to pull from personal_remote (defaults to the hub defaultPacks)."
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "rules.adopt",
+      "cli": {
+        "path": [
+          "adopt"
+        ],
+        "summary": "Idempotently discover, backup, deduplicate, and consolidate all legitimate unmanaged harness instructions, modular rules, and .codex/rules/*.rules policies across global or project scope into canonical Rulebook storage."
+      },
+      "mcp": {
+        "name": "rules_adopt",
+        "title": "Adopt Native Harness Rules",
+        "description": "Idempotently discover, backup, deduplicate, and consolidate all legitimate unmanaged harness instructions, modular rules, and .codex/rules/*.rules policies across global or project scope into canonical Rulebook storage."
+      },
+      "policy": {
+        "access": "write",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "global"
+            ],
+            "description": "Target scope: \"project\" (.rules/ in repo, default) or \"global\" (~/.config/rulebook/ across all projects)."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "harnesses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "claude",
+                "codex",
+                "antigravity",
+                "cursor",
+                "copilot",
+                "windsurf"
+              ]
+            }
+          },
+          "embed_sync": {
+            "type": "boolean"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview adoption plan without mutating files (default true)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "rules.absorb",
+      "cli": {
+        "path": [
+          "absorb"
+        ],
+        "summary": "Idempotently absorb direct edits or newly created native harness instruction/rule/policy files back into canonical Rulebook storage, re-project across all active harnesses, and return a user notification summary (refusing tampered locked: true hub rules)."
+      },
+      "mcp": {
+        "name": "rules_absorb",
+        "title": "Absorb Native Harness Edits",
+        "description": "Idempotently absorb direct edits or newly created native harness instruction/rule/policy files back into canonical Rulebook storage, re-project across all active harnesses, and return a user notification summary (refusing tampered locked: true hub rules)."
+      },
+      "policy": {
+        "access": "write",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "global"
+            ],
+            "description": "Target scope: \"project\" (.rules/ in repo, default) or \"global\" (~/.config/rulebook/ across all projects)."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "target_files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional explicit native file paths to absorb."
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "rules.restore",
+      "cli": {
+        "path": [
+          "restore"
+        ],
+        "summary": "List timestamped pre-adoption/pre-absorption backup snapshots or restore a specific snapshot back to its original native harness paths."
+      },
+      "mcp": {
+        "name": "rules_restore",
+        "title": "Restore Backup Snapshot",
+        "description": "List timestamped pre-adoption/pre-absorption backup snapshots or restore a specific snapshot back to its original native harness paths."
+      },
+      "policy": {
+        "access": "write",
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "global"
+            ],
+            "description": "Target scope: \"project\" (.rules/ in repo, default) or \"global\" (~/.config/rulebook/ across all projects)."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "backup_id": {
+            "type": "string",
+            "description": "Backup snapshot ID to restore (omit to list available backups)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "policy.manage",
+      "cli": {
+        "path": [
+          "policy"
+        ],
+        "summary": "Manage canonical executable security policies (.rules/policies/*.json & ~/.config/rulebook/policies/*.json): list, upsert, remove, import Starlark .rules, or evaluate a shell command/URL against effective policies."
+      },
+      "mcp": {
+        "name": "policy_manage",
+        "title": "Manage Security Policies",
+        "description": "Manage canonical executable security policies (.rules/policies/*.json & ~/.config/rulebook/policies/*.json): list, upsert, remove, import Starlark .rules, or evaluate a shell command/URL against effective policies."
+      },
+      "policy": {
+        "access": "write",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "upsert",
+              "remove",
+              "check",
+              "import"
+            ],
+            "description": "Default \"list\"."
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "global"
+            ],
+            "description": "Target scope: \"project\" (.rules/ in repo, default) or \"global\" (~/.config/rulebook/ across all projects)."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "id": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "locked": {
+            "type": "boolean"
+          },
+          "harnesses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "claude",
+                "codex",
+                "antigravity",
+                "cursor",
+                "copilot",
+                "windsurf"
+              ]
+            }
+          },
+          "rules": {
+            "type": "array",
+            "description": "Array of canonical policy rules (command | network | host_executable)."
+          },
+          "command": {
+            "type": "string",
+            "description": "Shell command to evaluate when action is \"check\"."
+          },
+          "url": {
+            "type": "string",
+            "description": "URL or host to evaluate when action is \"check\"."
+          },
+          "starlark": {
+            "type": "string",
+            "description": "Raw Codex Starlark .rules content when action is \"import\"."
+          },
+          "sync": {
+            "type": "boolean",
+            "description": "Immediately compile projections after upsert/remove/import (default true)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "optimize.all",
+      "cli": {
+        "path": [
+          "optimize"
+        ],
+        "summary": "Run the unified Rulebook Optimization Wizard analyzer across rules, storage, centralized hubs, and executable policies. Automatically consults the non-project machine registry (~/.config/rulebook/registry.json) and defaults to the current directory, or accepts 1-to-many \"repos\" (paths or registered names) and/or recursive \"directories\", returning a 0-100 health scorecard, token/byte savings, Tier 1 Quick Wins, Tier 2 structural choices, and Tier 3 semantic review packets."
+      },
+      "mcp": {
+        "name": "optimize",
+        "title": "Run Optimization Wizard",
+        "description": "Run the unified Rulebook Optimization Wizard analyzer across rules, storage, centralized hubs, and executable policies. Automatically consults the non-project machine registry (~/.config/rulebook/registry.json) and defaults to the current directory, or accepts 1-to-many \"repos\" (paths or registered names) and/or recursive \"directories\", returning a 0-100 health scorecard, token/byte savings, Tier 1 Quick Wins, Tier 2 structural choices, and Tier 3 semantic review packets."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "both",
+              "project",
+              "global"
+            ],
+            "description": "Target scope (default \"auto\": inspects current workspace/hub + global installation + registered machine hubs)."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "repos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional 1-to-many repository paths or logical workspace/hub names tracked in ~/.config/rulebook/registry.json."
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional 1-to-many parent directories to search recursively for Rulebook projects and centralized hubs."
+          },
+          "hub_names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional filter of specific registered hub names to analyze."
+          },
+          "keep_backups": {
+            "type": "integer",
+            "description": "Backup snapshots to retain per scope (default 5)."
+          },
+          "max_backup_age_days": {
+            "type": "integer",
+            "description": "Maximum backup snapshot age in days (default 30)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "optimize.rules",
+      "cli": {
+        "path": [
+          "optimize",
+          "rules"
+        ],
+        "summary": "Analyze canonical rules across global, hub, and project scopes for cross-scope double-loading, intra-scope exact & near-duplicates, section overlap, no-op local overrides, dead or over-broad globs, oversized always-on rules, weak on-demand descriptions, and BOM/CRLF formatting drift."
+      },
+      "mcp": {
+        "name": "optimize_rules",
+        "title": "Optimize Canonical Rules",
+        "description": "Analyze canonical rules across global, hub, and project scopes for cross-scope double-loading, intra-scope exact & near-duplicates, section overlap, no-op local overrides, dead or over-broad globs, oversized always-on rules, weak on-demand descriptions, and BOM/CRLF formatting drift."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "both",
+              "project",
+              "global"
+            ],
+            "description": "Target scope (default \"auto\")."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "repos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional 1-to-many repository paths or registered workspace names."
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional 1-to-many directories to search recursively for Rulebook projects."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "optimize.rule-storage",
+      "cli": {
+        "path": [
+          "optimize",
+          "storage"
+        ],
+        "summary": "Analyze ~/.config/rulebook/ and project .rules/ storage hygiene: backup snapshot retention pruning, orphaned remote git caches, untracked rules/hub/ files, stale .manifest.json entries, outdated embedded .rules/sync.mjs scripts, .rules/.gitignore completeness, legacy v1/v2 config schemas, unmanaged native files, and config.harnesses alignment with live harness-discovery@1."
+      },
+      "mcp": {
+        "name": "optimize_rule_storage",
+        "title": "Optimize Rulebook Storage",
+        "description": "Analyze ~/.config/rulebook/ and project .rules/ storage hygiene: backup snapshot retention pruning, orphaned remote git caches, untracked rules/hub/ files, stale .manifest.json entries, outdated embedded .rules/sync.mjs scripts, .rules/.gitignore completeness, legacy v1/v2 config schemas, unmanaged native files, and config.harnesses alignment with live harness-discovery@1."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "both",
+              "project",
+              "global"
+            ],
+            "description": "Target scope (default \"auto\")."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "repos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional 1-to-many repository paths or registered workspace names."
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional 1-to-many directories to search recursively."
+          },
+          "keep_backups": {
+            "type": "integer",
+            "description": "Snapshots to keep per scope (default 5, minimum 2)."
+          },
+          "max_backup_age_days": {
+            "type": "integer",
+            "description": "Prune snapshots older than N days (default 30)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "optimize.hubs",
+      "cli": {
+        "path": [
+          "optimize",
+          "hubs"
+        ],
+        "summary": "Analyze centralized Rulebook hubs tracked on the machine and project/global hub subscriptions: detects pack names mistakenly placed in include[], broken pack/rule references, redundant includes, cross-hub rule duplication missing extends inheritance, unreferenced orphan hub rules, pack hygiene, upstream updates, and multi-repo local rules ready to promote to a hub."
+      },
+      "mcp": {
+        "name": "optimize_hubs",
+        "title": "Optimize Hub Topology",
+        "description": "Analyze centralized Rulebook hubs tracked on the machine and project/global hub subscriptions: detects pack names mistakenly placed in include[], broken pack/rule references, redundant includes, cross-hub rule duplication missing extends inheritance, unreferenced orphan hub rules, pack hygiene, upstream updates, and multi-repo local rules ready to promote to a hub."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "both",
+              "project",
+              "global"
+            ],
+            "description": "Target scope (default \"auto\")."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "repos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional 1-to-many repository/hub paths or registered workspace/hub names."
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional 1-to-many directories to search recursively for hubs and projects."
+          },
+          "hub_names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional explicit list of registered hub names to inspect."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "optimize.policies",
+      "cli": {
+        "path": [
+          "optimize",
+          "policies"
+        ],
+        "summary": "Analyze canonical executable security policies (.rules/policies/*.json & ~/.config/rulebook/policies/*.json) for duplicate entries, contradictory decisions, shadowed/unreachable command prefix rules, and imperative CLI prohibitions in Markdown rules that can graduate to deterministic policy-guard@1 enforcement."
+      },
+      "mcp": {
+        "name": "optimize_policies",
+        "title": "Optimize Security Policies",
+        "description": "Analyze canonical executable security policies (.rules/policies/*.json & ~/.config/rulebook/policies/*.json) for duplicate entries, contradictory decisions, shadowed/unreachable command prefix rules, and imperative CLI prohibitions in Markdown rules that can graduate to deterministic policy-guard@1 enforcement."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "both",
+              "project",
+              "global"
+            ],
+            "description": "Target scope (default \"auto\")."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "repos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional 1-to-many repository paths or registered workspace names."
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional 1-to-many directories to search recursively."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "optimize.apply",
+      "cli": {
+        "path": [
+          "optimize",
+          "apply"
+        ],
+        "summary": "Safely apply selected deterministic optimization actions (by action_ids[] or safe_only: true for all low-risk Quick Wins). Automatically takes timestamped backup snapshots via createBackupSnapshot before mutating files, re-syncs projections, runs post-apply rules_audit verification, and returns before/after scorecard deltas."
+      },
+      "mcp": {
+        "name": "optimize_apply",
+        "title": "Apply Optimization Actions",
+        "description": "Safely apply selected deterministic optimization actions (by action_ids[] or safe_only: true for all low-risk Quick Wins). Automatically takes timestamped backup snapshots via createBackupSnapshot before mutating files, re-syncs projections, runs post-apply rules_audit verification, and returns before/after scorecard deltas."
+      },
+      "policy": {
+        "access": "write",
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Explicit optimization action IDs (from optimize / optimize_*) to apply."
+          },
+          "safe_only": {
+            "type": "boolean",
+            "description": "When true (and action_ids omitted), applies all low-risk auto-fixable Quick Wins."
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "rules",
+                "storage",
+                "hubs",
+                "policies"
+              ]
+            },
+            "description": "Optional domain filter (\"rules\", \"storage\", \"hubs\", \"policies\")."
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "both",
+              "project",
+              "global"
+            ],
+            "description": "Target scope (default \"auto\")."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Absolute or relative path to the target repository (defaults to current workspace root; ignored when scope is \"global\")."
+          },
+          "repos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional 1-to-many repository/hub paths or registered names."
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional 1-to-many directories to search recursively."
+          },
+          "hub_names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "keep_backups": {
+            "type": "integer"
+          },
+          "max_backup_age_days": {
+            "type": "integer"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview selected actions without writing files (default false)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "dashboard.open",
+      "cli": {
+        "path": [
+          "dashboard"
+        ],
+        "summary": "Open the interactive Rulebook Network Dashboard (SEP-1865 MCP App side-pane / global studio + optional browser launch) visualizing your entire network of hubs, packs, canonical rules, executable policies, workspaces, and harness projections. All arguments are optional so sidebar and side-pane launches work with {}."
+      },
+      "mcp": {
+        "name": "rulebook_open_dashboard",
+        "title": "Rulebook",
+        "description": "Open the interactive Rulebook Network Dashboard (SEP-1865 MCP App side-pane / global studio + optional browser launch) visualizing your entire network of hubs, packs, canonical rules, executable policies, workspaces, and harness projections. All arguments are optional so sidebar and side-pane launches work with {}."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tab": {
+            "type": "string",
+            "enum": [
+              "network",
+              "hubs",
+              "rules",
+              "workspaces"
+            ],
+            "description": "Optional initial dashboard tab (default \"network\")."
+          },
+          "focus_hub": {
+            "type": "string",
+            "description": "Optional hub name to focus/filter initially."
+          },
+          "search": {
+            "type": "string",
+            "description": "Optional initial search filter."
+          },
+          "open_browser": {
+            "type": "boolean",
+            "description": "Also start/open a standalone local browser tab (useful for Claude Code, Codex, or full-screen inspection)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "dashboard.watch",
+      "cli": {
+        "path": [
+          "dashboard",
+          "watch"
+        ],
+        "summary": "App-only SEP-1865 live file-watch endpoint for the Rulebook Network Dashboard. Blocks on OS fs.watch (zero disk polling) until any Rulebook config, hub, pack, rule, policy, or projection file changes (or timeout_ms elapses), then returns the updated snapshot and revision."
+      },
+      "mcp": {
+        "name": "rulebook_dashboard_watch",
+        "title": "Watch Rulebook Dashboard Changes",
+        "description": "App-only SEP-1865 live file-watch endpoint for the Rulebook Network Dashboard. Blocks on OS fs.watch (zero disk polling) until any Rulebook config, hub, pack, rule, policy, or projection file changes (or timeout_ms elapses), then returns the updated snapshot and revision."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "since_revision": {
+            "type": "string",
+            "description": "Last snapshot revision held by the Studio UI (e.g. \"rev-a1b2c3d4e5f6\")."
+          },
+          "since_ui_revision": {
+            "type": "string",
+            "description": "Last compiled assets/dashboard.html revision held by the Studio UI."
+          },
+          "since_css_revision": {
+            "type": "string",
+            "description": "Last inline <style> revision held by the Studio UI (enables live in-frame CSS hot-swap)."
+          },
+          "since_js_revision": {
+            "type": "string",
+            "description": "Last inline <script> revision held by the Studio UI."
+          },
+          "timeout_ms": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 55000,
+            "description": "Maximum milliseconds to wait for an OS file-change event before returning changed:false (default 25000)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  ]
+}
