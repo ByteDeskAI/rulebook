@@ -1,11 +1,11 @@
 {
   "name": "rulebook",
-  "displayName": "Rulebook",
+  "displayName": "ByteDeskAI · Rulebook",
   "version": "0.11.1",
-  "description": "Canonical cross-harness rules, executable security policies, cloneless multi-provider hubs, optimization wizard, and interactive Network Dashboard.",
+  "description": "ByteDeskAI · Rulebook — Keep engineering instructions consistent across coding assistants.",
   "author": {
     "name": "ryanhelms"
   },
-  "repository": "https://github.com/Helms-AI/rulebook",
+  "repository": "https://github.com/ByteDeskAI/rulebook",
   "license": "MIT"
 }

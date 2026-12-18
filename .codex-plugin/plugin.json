@@ -1,7 +1,7 @@
 {
   "name": "rulebook",
   "version": "0.11.1",
-  "description": "Canonical cross-harness rules manager (project, global, and optional centralized hub repos) and provider reference MCP server for Claude Code, OpenAI Codex, and Google Antigravity.",
+  "description": "ByteDeskAI · Rulebook — Keep engineering instructions consistent across coding assistants.",
   "author": {
     "name": "ryanhelms"
   },
@@ -9,9 +9,9 @@
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "Rulebook",
-    "shortDescription": "Canonical cross-harness repo rules for Claude, Codex, and Antigravity",
-    "developerName": "ryanhelms",
+    "displayName": "ByteDeskAI · Rulebook",
+    "shortDescription": "Keep engineering instructions consistent across coding assistants.",
+    "developerName": "ByteDeskAI",
     "defaultPrompt": [
       "Initialize canonical cross-harness rules in this repository",
       "Audit my repository rules across Claude Code, Codex, and Antigravity",
