@@ -1,9 +1,9 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "rulebook",
-  "displayName": "Rulebook",
+  "displayName": "ByteDeskAI · Rulebook",
   "version": "0.11.1",
-  "description": "Canonical cross-harness rules, executable policies, cloneless multi-provider hubs, optimization wizard, and interactive Network Dashboard.",
+  "description": "ByteDeskAI · Rulebook — Keep engineering instructions consistent across coding assistants.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Show me the rulebook dashboard",
@@ -15,8 +15,8 @@
     "name": "Ryan Helms",
     "url": "https://helms.ai"
   },
-  "homepage": "https://rulebook.helms.ai",
-  "repository": "https://github.com/Helms-AI/rulebook",
+  "homepage": "https://bytedesk.ai/open-source/rulebook",
+  "repository": "https://github.com/ByteDeskAI/rulebook",
   "license": "MIT",
   "keywords": [
     "rules",
